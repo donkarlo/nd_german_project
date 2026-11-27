@@ -20,13 +20,22 @@ class DictionaryDatabase(private val context: Context) {
 
     suspend fun ensureSeeded() = withContext(Dispatchers.IO) {
         mutex.withLock {
-            if (!databaseFile.isFile || databaseFile.length() < 4096L) {
-                val temp = File(context.cacheDir, "dictionary.seed.tmp")
-                context.assets.open("dictionary.sqlite3").use { input ->
-                    temp.outputStream().use(input::copyTo)
+            val seedState = context.getSharedPreferences("dictionary_seed", Context.MODE_PRIVATE)
+            val updatePublicDictionary = BuildConfig.PLAY_DISTRIBUTION &&
+                seedState.getInt("version", 0) != BuildConfig.VERSION_CODE
+            if (updatePublicDictionary || !databaseFile.isFile || databaseFile.length() < 4096L) {
+                val temp = File.createTempFile("dictionary-", ".tmp", context.filesDir)
+                try {
+                    context.assets.open("dictionary.sqlite3").use { input ->
+                        temp.outputStream().use(input::copyTo)
+                    }
+                    android.system.Os.rename(temp.absolutePath, databaseFile.absolutePath)
+                    if (BuildConfig.PLAY_DISTRIBUTION) {
+                        seedState.edit().putInt("version", BuildConfig.VERSION_CODE).apply()
+                    }
+                } finally {
+                    temp.delete()
                 }
-                temp.copyTo(databaseFile, overwrite = true)
-                temp.delete()
             }
             open().use { conn ->
                 conn.prepare("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='entries'").use { stmt ->
