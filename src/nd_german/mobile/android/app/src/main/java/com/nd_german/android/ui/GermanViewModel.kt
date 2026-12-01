@@ -1,17 +1,17 @@
-package com.ndgerman.android.ui
+package com.nd_german.android.ui
 
 import android.app.Activity
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.ndgerman.android.BuildConfig
-import com.ndgerman.android.GermanApplication
-import com.ndgerman.android.data.DictionaryEntry
-import com.ndgerman.android.data.SyncState
-import com.ndgerman.android.grammar.AdjectiveRow
-import com.ndgerman.android.grammar.ConjugationResult
-import com.ndgerman.android.grammar.NounResult
+import com.nd_german.android.BuildConfig
+import com.nd_german.android.GermanApplication
+import com.nd_german.android.data.DictionaryEntry
+import com.nd_german.android.data.SyncState
+import com.nd_german.android.grammar.AdjectiveRow
+import com.nd_german.android.grammar.ConjugationResult
+import com.nd_german.android.grammar.NounResult
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow

@@ -1,11 +1,11 @@
-package com.ndgerman.android.data
+package com.nd_german.android.data
 
 import android.content.Context
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.SQLiteStatement
 import androidx.sqlite.execSQL
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
-import com.ndgerman.android.BuildConfig
+import com.nd_german.android.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock

@@ -1,12 +1,12 @@
-package com.ndgerman.android
+package com.nd_german.android
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
-import com.ndgerman.android.ui.GermanApp
-import com.ndgerman.android.ui.GermanViewModel
-import com.ndgerman.android.ui.theme.NDGermanTheme
+import com.nd_german.android.ui.GermanApp
+import com.nd_german.android.ui.GermanViewModel
+import com.nd_german.android.ui.theme.NDGermanTheme
 
 class MainActivity : ComponentActivity() {
     private val viewModel: GermanViewModel by viewModels {

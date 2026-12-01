@@ -1,8 +1,8 @@
-package com.ndgerman.android.sync
+package com.nd_german.android.sync
 
 import android.content.Context
-import com.ndgerman.android.data.DictionaryDatabase
-import com.ndgerman.android.data.SyncState
+import com.nd_german.android.data.DictionaryDatabase
+import com.nd_german.android.data.SyncState
 
 class DictionarySyncManager(
     context: Context,

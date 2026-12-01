@@ -1,9 +1,12 @@
 # Android Play release checklist
 
 ## Current architecture
-- Personal (owner-only) build: `app-debug.apk`, unchanged package `com.ndgerman.android`, Dropbox synchronization supported, no runtime advertisements.
-- Public Play build: `com.ndgerman.android.play`, read-only dictionary, local-only synchronization, no Dropbox OAuth component, signed with a dedicated **upload key**. Not debuggable.
+- Personal (owner-only) build: `app-debug.apk`, package `com.nd_german.android`, Dropbox synchronization supported, no runtime advertisements.
+- Public Play build: `com.nd_german.android.play`, read-only dictionary, local-only synchronization, no Dropbox OAuth component, signed with a dedicated **upload key**. Not debuggable.
 - Google Play account: owner `contact@noondreams.com`, developer `NoonDreams`.
+
+## Private package migration
+- The previous private app (`com.ndgerman.android`) remains separately installed if present. Android treats the new private ID as a new app; retain the old installation until local changes are backed up and Dropbox sync is verified. Reconnect Dropbox in the new app. Both private installations use the same OAuth callback scheme, so select the new app if Android asks.
 
 ## Signed bundle location
 `app/build/outputs/bundle/play/app-play.aab`
@@ -40,7 +43,7 @@ ND_GERMAN_ADMOB_BANNER_ID=ca-app-pub-XXXXXXXXXXXXXXXX/ZZZZZZZZZZ
 - New personal developer accounts must run a closed test with **12 opted-in testers continuously for at least 14 days**, then request production access (per current Play policy).
 - Google account identity, Android phone and contact phone verifications must be approved.
 - Use Google Play App Signing (Google manages distribution signing key). Retain the upload keystore.
-- Application ID becomes permanent once the first bundle is uploaded; check `com.ndgerman.android.play` before uploading.
+- Application ID becomes permanent once the first bundle is uploaded; check `com.nd_german.android.play` before uploading.
 - Increase `versionCode` for every subsequent uploaded bundle.
 
 ## Acceptance before production

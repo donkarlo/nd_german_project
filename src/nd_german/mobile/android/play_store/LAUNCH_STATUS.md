@@ -1,7 +1,7 @@
 # NoonDreams Android release status — 2026-10-18
 
 ## Prepared locally
-- Public package: com.ndgerman.android.play; separate from the personal Dropbox build.
+- Public package: com.nd_german.android.play; separate from the personal Dropbox build.
 - Dedicated signed AAB and test APK configured; upload key outside repository.
 - Listing text in STORE_LISTING.md (English/German).
 - Privacy Policy in PRIVACY_POLICY.md and publishable privacy_policy.html.
@@ -14,7 +14,7 @@
 ## Remaining, not done
 1. Google Play identity verification pending on 2026-10-18.
 2. Contact phone verification after identity approval.
-3. Publish privacy_policy.html on noondreams.com. Current /privacy-policy/ returns 404.
+3. Publish privacy_policy.html on noondreams.com. Public page: https://noondreams.com/?page_id=666 (verify current package ID).
 4. In Play Console create app, complete required App content and store metadata, upload AAB.
 5. Obtain 2+ actual Android screenshots. No connected ADB device or emulator AVD available.
 6. Run the required 12-tester/14-day closed test; apply for production access.

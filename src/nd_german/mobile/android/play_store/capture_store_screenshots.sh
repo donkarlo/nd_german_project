@@ -10,11 +10,11 @@ if ! adb get-state 2>/dev/null | grep -qx device; then
     echo "Only actual screenshots from the public Play app are acceptable."
     exit 2
 fi
-if ! adb shell pm path com.ndgerman.android.play | grep -q '^package:'; then
+if ! adb shell pm path com.nd_german.android.play | grep -q '^package:'; then
     echo "Install app/build/outputs/apk/play/app-play.apk first (the public Play build)."
     exit 3
 fi
-adb shell am start -n com.ndgerman.android.play/com.ndgerman.android.MainActivity
+adb shell am start -n com.nd_german.android.play/com.nd_german.android.MainActivity
 echo "Put the public app on a clean, representative screen, then press Enter."
 read -r _
 for N in 1 2; do

@@ -1,4 +1,4 @@
-package com.ndgerman.android.monetization
+package com.nd_german.android.monetization
 
 import android.app.Activity
 import android.content.Context
@@ -17,7 +17,7 @@ import com.google.android.gms.ads.MobileAds
 import com.google.android.ump.ConsentInformation
 import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
-import com.ndgerman.android.BuildConfig
+import com.nd_german.android.BuildConfig
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

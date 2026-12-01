@@ -48,11 +48,11 @@ val syncSharedAssets = tasks.register<Sync>("syncSharedAssets") {
 }
 
 android {
-    namespace = "com.ndgerman.android"
+    namespace = "com.nd_german.android"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.ndgerman.android"
+        applicationId = "com.nd_german.android"
         minSdk = 26
         targetSdk = 37
         versionCode = 2

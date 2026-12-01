@@ -1,4 +1,4 @@
-package com.ndgerman.android.ui
+package com.nd_german.android.ui
 
 import android.app.Activity
 import android.content.ClipboardManager
@@ -72,6 +72,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.intl.Locale as ComposeLocale
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.font.FontWeight
@@ -79,12 +80,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.ndgerman.android.BuildConfig
-import com.ndgerman.android.data.DictionaryEntry
-import com.ndgerman.android.grammar.AdjectiveRow
-import com.ndgerman.android.grammar.GrammarTables
-import com.ndgerman.android.grammar.NounResult
-import com.ndgerman.android.grammar.TenseCard
+import com.nd_german.android.BuildConfig
+import com.nd_german.android.data.DictionaryEntry
+import com.nd_german.android.grammar.AdjectiveRow
+import com.nd_german.android.grammar.GrammarTables
+import com.nd_german.android.grammar.NounResult
+import com.nd_german.android.grammar.TenseCard
 import java.util.Locale
 
 // Ask multilingual keyboards to use the German Latin layout everywhere except Persian.
@@ -113,6 +114,7 @@ fun GermanApp(viewModel: GermanViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val monetization by viewModel.monetizationState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
     var selectedTab by remember { mutableStateOf(0) }
     var monetizationMenu by remember { mutableStateOf(false) }
     var privacyPolicyOpen by remember { mutableStateOf(false) }
@@ -154,12 +156,17 @@ If you purchase the optional remove-ads upgrade, Google Play handles the payment
 
 Text-to-speech uses the Android speech engine selected on your device, which is subject to that provider's privacy terms.
 
-To request information, contact contact@noondreams.com. An extended policy will be published on noondreams.com.""",
+To request information, contact contact@noondreams.com. The full privacy policy is available on noondreams.com.""",
                     modifier = Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState()),
                 )
             },
             confirmButton = {
                 TextButton(onClick = { privacyPolicyOpen = false }) { Text("Close") }
+            },
+            dismissButton = {
+                TextButton(onClick = { uriHandler.openUri("https://noondreams.com/?page_id=666") }) {
+                    Text("Full privacy policy")
+                }
             },
         )
     }
@@ -819,7 +826,7 @@ private fun EntryEditorDialog(
 
 @Composable
 private fun SyncDialog(
-    state: com.ndgerman.android.data.SyncState,
+    state: com.nd_german.android.data.SyncState,
     configured: Boolean,
     onDismiss: () -> Unit,
     onConnect: () -> Unit,

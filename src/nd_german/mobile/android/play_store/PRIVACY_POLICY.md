@@ -6,7 +6,7 @@ Last updated: 15 October 2026
 **Contact:** contact@noondreams.com  
 **Website:** https://noondreams.com
 
-This policy describes how the public Android application **German Learning** (package `com.ndgerman.android.play`) handles information. It does not describe the developer's separate private desktop or Android application.
+This policy describes how the public Android application **German Learning** (package `com.nd_german.android.play`) handles information. It does not describe the developer's separate private desktop or Android application.
 
 ## 1. Dictionary and locally stored information
 

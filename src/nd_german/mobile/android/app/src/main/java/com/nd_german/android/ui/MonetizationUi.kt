@@ -1,4 +1,4 @@
-package com.ndgerman.android.ui
+package com.nd_german.android.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth

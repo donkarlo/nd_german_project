@@ -1,4 +1,4 @@
-package com.ndgerman.android.data
+package com.nd_german.android.data
 
 import java.text.Normalizer
 import java.util.Locale

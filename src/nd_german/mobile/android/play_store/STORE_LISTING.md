@@ -2,7 +2,7 @@
 
 Developer: NoonDreams
 App name: German Learning — Dictionary (29 characters)
-Application ID (permanent once uploaded): com.ndgerman.android.play
+Application ID (permanent once uploaded): com.nd_german.android.play
 Category: Education
 Contact email: contact@noondreams.com
 Website: https://noondreams.com

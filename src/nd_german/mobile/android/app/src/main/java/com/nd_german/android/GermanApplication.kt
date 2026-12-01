@@ -1,10 +1,10 @@
-package com.ndgerman.android
+package com.nd_german.android
 
 import android.app.Application
-import com.ndgerman.android.data.DictionaryDatabase
-import com.ndgerman.android.grammar.GermanGrammar
-import com.ndgerman.android.monetization.MonetizationManager
-import com.ndgerman.android.sync.DictionarySyncManager
+import com.nd_german.android.data.DictionaryDatabase
+import com.nd_german.android.grammar.GermanGrammar
+import com.nd_german.android.monetization.MonetizationManager
+import com.nd_german.android.sync.DictionarySyncManager
 
 class GermanApplication : Application() {
     val database by lazy { DictionaryDatabase(this) }

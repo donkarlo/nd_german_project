@@ -1,5 +1,7 @@
 # Android public Play build — verified 18 October 2026
 
+Historical report: this describes the old application ID and its artifacts, not the current public build. Do not upload the old AAB.
+
 Public app: German Learning v0.1.0, application ID com.ndgerman.android.play, versionCode 1, Android minSdk 26 / targetSdk 37.
 
 ## Final signed build

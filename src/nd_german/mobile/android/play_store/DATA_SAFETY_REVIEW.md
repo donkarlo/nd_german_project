@@ -1,7 +1,7 @@
 # Google Play App content / Data safety — working review
 
 App: German Learning — Dictionary
-Package: com.ndgerman.android.play
+Package: com.nd_german.android.play
 First closed test: use the existing no-ad configuration until real AdMob and UMP services are ready.
 
 ## Observed in source and compiled Android Play build
@@ -19,7 +19,7 @@ First closed test: use the existing no-ad configuration until real AdMob and UMP
 - App access: no login for public offline dictionary.
 - Target audience: choose actual age groups; review rules for children if applicable.
 - Data safety: inspect SDK data collection, backup, optional TTS and Play Billing. Verify data type, sharing, purpose, encryption in transit, user deletion and optionality.
-- Privacy Policy: public HTTPS page. Candidate https://noondreams.com/privacy-policy/ returned HTTP 404 on 2026-10-18; HTML ready as privacy_policy.html.
+- Privacy Policy: public HTTPS page. Candidate https://noondreams.com/?page_id=666 (public privacy page; verify package ID after website edit); HTML ready as privacy_policy.html.
 - Content rating: fill official IARC questionnaire truthfully.
 - Confirm final manifest permissions and rights for third-party dictionary sources.
 

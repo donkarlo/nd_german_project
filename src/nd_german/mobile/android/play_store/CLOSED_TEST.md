@@ -3,7 +3,7 @@
 For a new Google Play personal developer account: 12 testers opted in continuously for at least 14 days before applying for production access. Invite 15–20 willing people to cover opt-outs. The clock begins with actual opt-ins, not with preparation.
 
 ## After identity and phone verification
-1. Create the app as com.ndgerman.android.play; use Play App Signing.
+1. Create the app as com.nd_german.android.play; use Play App Signing.
 2. Upload current signed Play AAB to Closed testing.
 3. Complete Store listing, App content, and Data safety declarations.
 4. Add consenting testers' emails or a Google Group.

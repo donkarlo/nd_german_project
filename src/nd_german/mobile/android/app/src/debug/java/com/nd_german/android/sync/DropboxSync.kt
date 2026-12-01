@@ -1,4 +1,4 @@
-package com.ndgerman.android.sync
+package com.nd_german.android.sync
 
 import android.content.Context
 import com.dropbox.core.DbxRequestConfig
@@ -7,9 +7,9 @@ import com.dropbox.core.oauth.DbxCredential
 import com.dropbox.core.v2.DbxClientV2
 import com.dropbox.core.v2.files.FileMetadata
 import com.dropbox.core.v2.files.WriteMode
-import com.ndgerman.android.BuildConfig
-import com.ndgerman.android.data.DictionaryDatabase
-import com.ndgerman.android.data.SyncState
+import com.nd_german.android.BuildConfig
+import com.nd_german.android.data.DictionaryDatabase
+import com.nd_german.android.data.SyncState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock

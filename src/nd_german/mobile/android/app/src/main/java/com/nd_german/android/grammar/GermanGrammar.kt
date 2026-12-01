@@ -1,7 +1,7 @@
-package com.ndgerman.android.grammar
+package com.nd_german.android.grammar
 
 import android.content.Context
-import com.ndgerman.android.data.DictionaryEntry
+import com.nd_german.android.data.DictionaryEntry
 import org.yaml.snakeyaml.Yaml
 import java.util.Locale
 

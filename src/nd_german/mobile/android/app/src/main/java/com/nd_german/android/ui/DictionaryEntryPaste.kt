@@ -1,4 +1,4 @@
-package com.ndgerman.android.ui
+package com.nd_german.android.ui
 
 import android.content.ClipData
 import android.text.Html

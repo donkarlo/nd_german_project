@@ -1,4 +1,4 @@
-package com.ndgerman.android.ui.theme
+package com.nd_german.android.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
