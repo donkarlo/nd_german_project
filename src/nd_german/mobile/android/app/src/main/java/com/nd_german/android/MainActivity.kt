@@ -13,9 +13,10 @@ class MainActivity : ComponentActivity() {
         GermanViewModel.Factory(application as GermanApplication)
     }
 
+    private var monetizationStarted = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        (application as GermanApplication).monetization.start(this)
         setContent {
             NDGermanTheme { GermanApp(viewModel) }
         }
@@ -24,6 +25,17 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         viewModel.finishRemoteAuthentication()
-        (application as GermanApplication).monetization.refreshPurchases()
+    }
+
+    override fun onPostResume() {
+        super.onPostResume()
+        // Compose must install the content window before UMP or billing can touch it.
+        val monetization = (application as GermanApplication).monetization
+        if (!monetizationStarted) {
+            monetizationStarted = true
+            monetization.start(this)
+        } else {
+            monetization.refreshPurchases()
+        }
     }
 }

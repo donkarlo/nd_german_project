@@ -27,13 +27,17 @@ data class MonetizationState(
     val playDistribution: Boolean = BuildConfig.PLAY_DISTRIBUTION,
     val adFree: Boolean = !BuildConfig.PLAY_DISTRIBUTION,
     val canRequestAds: Boolean = false,
+    val adsReady: Boolean = false,
     val billingReady: Boolean = false,
     val removeAdsPrice: String? = null,
     val privacyOptionsRequired: Boolean = false,
     val message: String? = null,
 ) {
-    val showAds: Boolean
+    val adsEligible: Boolean
         get() = playDistribution && BuildConfig.ADMOB_CONFIGURED && !adFree && canRequestAds
+
+    val showAds: Boolean
+        get() = adsEligible && adsReady
 }
 
 class MonetizationManager(context: Context) {
@@ -48,7 +52,8 @@ class MonetizationManager(context: Context) {
     )
     val state: StateFlow<MonetizationState> = _state.asStateFlow()
 
-    private var adsInitialized = false
+    private var adsInitializing = false
+    private var billingConnecting = false
     private var productDetails: ProductDetails? = null
 
     private val purchasesUpdatedListener =
@@ -83,7 +88,7 @@ class MonetizationManager(context: Context) {
     }
 
     fun refreshPurchases() {
-        if (!BuildConfig.PLAY_DISTRIBUTION) return
+        if (!BuildConfig.PLAY_DISTRIBUTION || !BuildConfig.ADMOB_CONFIGURED) return
         val client = billingClient ?: return
         if (!client.isReady) {
             startBilling()
@@ -101,8 +106,11 @@ class MonetizationManager(context: Context) {
             return
         }
 
+        if (billingConnecting) return
+        billingConnecting = true
         client.startConnection(object : BillingClientStateListener {
             override fun onBillingSetupFinished(billingResult: BillingResult) {
+                billingConnecting = false
                 val ready =
                     billingResult.responseCode == BillingClient.BillingResponseCode.OK
                 _state.update {
@@ -118,6 +126,7 @@ class MonetizationManager(context: Context) {
             }
 
             override fun onBillingServiceDisconnected() {
+                billingConnecting = false
                 _state.update { it.copy(billingReady = false) }
             }
         })
@@ -152,6 +161,7 @@ class MonetizationManager(context: Context) {
         if (owned || authoritative) {
             prefs.edit().putBoolean("ad_free", owned).apply()
             _state.update { it.copy(adFree = owned) }
+            initializeAdsIfAllowed()
         }
 
         purchases
@@ -247,13 +257,17 @@ class MonetizationManager(context: Context) {
 
     private fun requestConsent(activity: Activity) {
         val consentInformation = UserMessagingPlatform.getConsentInformation(activity)
+        if (BuildConfig.QA_TEST_ADS && activity.intent.getBooleanExtra("qa_reset_consent", false)) {
+            consentInformation.reset()
+            activity.intent.removeExtra("qa_reset_consent")
+        }
         val params = ConsentRequestParameters.Builder().build()
 
         consentInformation.requestConsentInfoUpdate(
             activity,
             params,
             {
-                updatePrivacyState(consentInformation)
+                if (activity.isFinishing || activity.isDestroyed) return@requestConsentInfoUpdate
                 UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { formError ->
                     if (formError != null) {
                         _state.update { it.copy(message = formError.message) }
@@ -282,9 +296,12 @@ class MonetizationManager(context: Context) {
     }
 
     private fun initializeAdsIfAllowed() {
-        if (!_state.value.showAds || adsInitialized) return
-        adsInitialized = true
-        MobileAds.initialize(appContext)
+        if (!_state.value.adsEligible || _state.value.adsReady || adsInitializing) return
+        adsInitializing = true
+        MobileAds.initialize(appContext) {
+            adsInitializing = false
+            _state.update { it.copy(adsReady = true) }
+        }
     }
 
     fun showPrivacyOptions(activity: Activity) {

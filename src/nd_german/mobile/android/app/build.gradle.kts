@@ -55,11 +55,12 @@ android {
         applicationId = "com.nd_german.android"
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = 4
+        versionName = "0.1.3"
 
         // Shared defaults.
         buildConfigField("boolean", "PLAY_DISTRIBUTION", "false")
+        buildConfigField("boolean", "QA_TEST_ADS", "false")
         buildConfigField("boolean", "ADMOB_CONFIGURED", realAdMobIdsConfigured.toString())
         buildConfigField("String", "ADMOB_BANNER_ID", "\"$admobBannerId\"")
         buildConfigField("String", "REMOVE_ADS_PRODUCT_ID", "\"remove_ads\"")
@@ -101,6 +102,19 @@ android {
             manifestPlaceholders["dropboxKey"] = "missing_nd_german_dropbox_app_key"
             manifestPlaceholders["appLabel"] = "German Learning"
         }
+        create("playQa") {
+            // Same package and signing as Play, but only Google's test banner is requested.
+            initWith(getByName("play"))
+            matchingFallbacks += listOf("play")
+            buildConfigField("boolean", "QA_TEST_ADS", "true")
+            buildConfigField("String", "ADMOB_BANNER_ID", "\"ca-app-pub-3940256099942544/6300978111\"")
+            manifestPlaceholders["appLabel"] = "German Learning QA"
+        }
+    }
+
+    sourceSets.getByName("playQa").apply {
+        kotlin.srcDir("src/play/java")
+        manifest.srcFile("src/play/AndroidManifest.xml")
     }
 
     buildFeatures {
@@ -145,6 +159,7 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     debugImplementation("androidx.compose.ui:ui-tooling")
     "playImplementation"("androidx.compose.ui:ui-tooling")
+    "playQaImplementation"("androidx.compose.ui:ui-tooling")
 
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("androidx.sqlite:sqlite-bundled:2.7.1")

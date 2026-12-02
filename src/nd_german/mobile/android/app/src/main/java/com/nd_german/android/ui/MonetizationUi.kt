@@ -15,6 +15,10 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
+import com.google.android.gms.ads.AdListener
+import com.google.android.gms.ads.LoadAdError
+import com.nd_german.android.BuildConfig
+import android.util.Log
 
 @Composable
 fun MonetizationBanner(adUnitId: String) {
@@ -24,6 +28,14 @@ fun MonetizationBanner(adUnitId: String) {
             AdView(context).apply {
                 setAdSize(AdSize.BANNER)
                 this.adUnitId = adUnitId
+                if (BuildConfig.QA_TEST_ADS) {
+                    adListener = object : AdListener() {
+                        override fun onAdLoaded() { Log.i("ND_QA", "TEST_BANNER_LOADED") }
+                        override fun onAdFailedToLoad(error: LoadAdError) {
+                            Log.w("ND_QA", "TEST_BANNER_FAILED: $error")
+                        }
+                    }
+                }
                 loadAd(AdRequest.Builder().build())
             }
         }
