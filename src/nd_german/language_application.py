@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import sqlite3
+from grammar_storage import read_grammar
 import html
 import re
 from pathlib import Path
@@ -277,9 +279,9 @@ def _install_noun_tab(window, settings_path: Path, settings: dict) -> None:
     )
     window.irregular_nouns_path = base.legacy.resolve_configured_path(configured, settings_path)
     try:
-        window.irregular_nouns = noun_core.load_irregular_nouns(window.irregular_nouns_path)
+        window.irregular_nouns = read_grammar(window.database_path)[2]
         window.irregular_noun_error = None
-    except (FileNotFoundError, OSError, UnicodeError, ValueError) as exc:
+    except (FileNotFoundError, OSError, UnicodeError, ValueError, sqlite3.Error) as exc:
         window.irregular_nouns = {}
         window.irregular_noun_error = str(exc)
 

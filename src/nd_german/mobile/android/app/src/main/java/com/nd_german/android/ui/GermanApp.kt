@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.ClipboardManager
 import android.content.Context
 import android.speech.tts.TextToSpeech
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
@@ -125,18 +126,32 @@ fun GermanApp(viewModel: GermanViewModel) {
     var deleting by remember { mutableStateOf<DictionaryEntry?>(null) }
     var discardPullConfirm by remember { mutableStateOf(false) }
     var ttsReady by remember { mutableStateOf(false) }
+    var offlineVoiceReady by remember { mutableStateOf(false) }
     val tts = remember {
         TextToSpeech(context) { status ->
             if (status == TextToSpeech.SUCCESS) ttsReady = true
         }
     }
     LaunchedEffect(ttsReady) {
-        if (ttsReady) tts.language = Locale.GERMANY
+        if (ttsReady) {
+            val voice = tts.voices.orEmpty()
+                .filter { it.locale.language == Locale.GERMAN.language &&
+                    !it.isNetworkConnectionRequired &&
+                    TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in it.features.orEmpty() }
+                .sortedWith(compareByDescending<android.speech.tts.Voice> { it.locale.country == "DE" }
+                    .thenByDescending { it.quality })
+                .firstOrNull()
+            offlineVoiceReady = voice != null && tts.setVoice(voice) == TextToSpeech.SUCCESS
+        }
     }
     DisposableEffect(Unit) { onDispose { tts.stop(); tts.shutdown() } }
 
     fun speak(text: String) {
-        if (ttsReady) tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "nd-german-$text")
+        if (offlineVoiceReady) {
+            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "nd-german-$text")
+        } else {
+            Toast.makeText(context, "Install an offline German voice in Android text-to-speech settings.", Toast.LENGTH_LONG).show()
+        }
     }
 
     if (BuildConfig.PLAY_DISTRIBUTION && privacyPolicyOpen) {
@@ -520,7 +535,7 @@ private fun ConjugationScreen(state: GermanUiState, onQuery: (String) -> Unit, o
         state.conjugationError?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 14.dp)) }
         val result = state.conjugation
         if (result == null) {
-            EmptyHint("Enter an infinitive. The Android engine uses the same irregular-verb YAML, separable-prefix logic and Passive section as the desktop app.")
+            EmptyHint("Enter a German infinitive to see its conjugation, including irregular forms and passive forms where applicable.")
             return
         }
         LazyColumn(
@@ -700,7 +715,7 @@ private fun NounScreen(state: GermanUiState, onQuery: (String) -> Unit, onDeclin
         )
         val result = state.nounResult
         if (result == null) {
-            EmptyHint("Dictionary Genitiv/Plural forms are preferred; then n-declension rules and irregular_nouns.yaml are applied.")
+            EmptyHint("Genitive and plural forms from the dictionary are used along with n-declension rules and a list of irregular nouns.")
         } else {
             NounResultView(result)
         }

@@ -244,7 +244,7 @@ def decline_noun(
                 "Dativ": irregular.get("dative_plural", _dative_plural(plural)),
                 "Genitiv": plural,
             }
-        source_bits.append("irregular_nouns.yaml")
+        source_bits.append("Irregular noun forms")
 
     if not plural and not no_plural:
         plural_forms = {case: "" for case in CASES}

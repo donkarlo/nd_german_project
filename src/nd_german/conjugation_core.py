@@ -104,7 +104,7 @@ def _needs_e_insertion(stem: str) -> bool:
     if stem.endswith(("d", "t")):
         return True
     # Atmen/öffnen-type clusters generally insert e; liquid/nasal combinations do not.
-    return bool(re.search(r"[^aeiouäöüyrlmn][mn]$", stem))
+    return bool(re.search(r"[^aeiouäöüyhrlmn][mn]$", stem))
 
 
 def regular_present(infinitive: str) -> list[str]:
@@ -300,6 +300,12 @@ class IrregularVerbDatabase:
             raise ValueError("auxiliary_overrides must be a mapping.")
         return cls(records, auxiliary_overrides)
 
+    @classmethod
+    def from_sqlite(cls, path: str | Path) -> "IrregularVerbDatabase":
+        from grammar_storage import read_grammar
+        verbs, auxiliaries, _, _ = read_grammar(path)
+        return cls((VerbRecord.from_mapping(key, record) for key, record in verbs.items()), auxiliaries)
+
     def auxiliary_for(self, infinitive: str, default: str) -> str:
         return self.auxiliary_overrides.get(infinitive, default)
 
@@ -443,7 +449,10 @@ class GermanConjugator:
         stem = infinitive_stem(target)
         ending = "et" if _needs_e_insertion(stem) else "t"
         if analysis.separable:
-            return analysis.prefix + "ge" + stem + ending
+            # Separating a prefix does not introduce ge- before -ieren or
+            # an already inseparable verbal base (ausprobieren, vorbereiten).
+            no_ge = target.endswith("ieren") or target.startswith(INSEPARABLE_PREFIXES)
+            return analysis.prefix + ("" if no_ge else "ge") + stem + ending
         if (
             infinitive.endswith("ieren")
             or infinitive.startswith(INSEPARABLE_PREFIXES)
@@ -627,7 +636,7 @@ class GermanConjugator:
             imperative_du = self._apply_prefix_one(imperative_du, form_analysis)
             imperative_ihr = self._apply_prefix_one(imperative_ihr, form_analysis)
             source = "regular rule"
-            note = "Regular verbs use haben by default. Add an override to irregular_verbs.yaml if this verb uses sein or has a special form."
+            note = "Regular forms are estimated from grammatical rules; some verbs may require an exception."
 
         if infinitive != entered_infinitive:
             correction = f'Input “{entered_infinitive}” was interpreted as “{infinitive}”.'
@@ -666,7 +675,7 @@ class GermanConjugator:
         reflexive_sie = "sich" if reflexive else None
         if infinitive == "sein":
             imperative_sie = "seien"
-        elif analysis.separable:
+        elif analysis.separable or " " in present[5]:
             imperative_sie = present[5]
         else:
             imperative_sie = infinitive
@@ -683,7 +692,12 @@ class GermanConjugator:
         else:
             participle_ii = participle
 
-        zu_inf = self._zu_infinitive(infinitive, analysis)
+        zu_analysis = analysis
+        if not analysis.prefix and " " in present[5]:
+            base_form, prefix = present[5].split(" ", 1)
+            if prefix + base_form == infinitive:
+                zu_analysis = PrefixAnalysis(prefix, base_form, True)
+        zu_inf = self._zu_infinitive(infinitive, zu_analysis)
         if reflexive:
             plain_inf = "sich " + infinitive
             perfect_inf = f"sich {participle} {auxiliary}"

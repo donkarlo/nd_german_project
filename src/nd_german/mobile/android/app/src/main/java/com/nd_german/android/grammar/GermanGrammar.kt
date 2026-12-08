@@ -2,7 +2,6 @@ package com.nd_german.android.grammar
 
 import android.content.Context
 import com.nd_german.android.data.DictionaryEntry
-import org.yaml.snakeyaml.Yaml
 import java.util.Locale
 
 object GrammarTables {
@@ -154,12 +153,13 @@ data class AdjectiveRow(val declension: String, val case: String, val gender: St
 data class NounRow(val case: String, val singular: String, val singularEnding: String, val plural: String, val pluralEnding: String)
 data class NounResult(val base: String, val gender: String, val rows: List<NounRow>, val note: String, val source: String)
 
-class GermanGrammar(private val context: Context) {
-    private val yaml = Yaml()
-    private val irregularVerbs: Map<String, Map<String, Any?>> by lazy { loadVerbData() }
-    private val auxiliaryOverrides: Map<String, String> by lazy { loadAuxOverrides() }
-    private val irregularAdjectiveStems: Map<String, String> by lazy { loadSimpleStringMap("irregular_adjectives.yaml") }
-    private val irregularNouns: Map<String, Map<String, String>> by lazy { loadNouns() }
+class GermanGrammar internal constructor(private val loadGrammar: () -> GrammarData) {
+    constructor(context: Context) : this({ GrammarStorage(context).load() })
+    private val data: GrammarData by lazy(loadGrammar)
+    private val irregularVerbs get() = data.verbs
+    private val auxiliaryOverrides get() = data.auxiliaries
+    private val irregularAdjectiveStems get() = data.adjectives
+    private val irregularNouns get() = data.nouns
 
     fun adjectiveRows(word: String, determiner: String, requestedType: String): List<AdjectiveRow> {
         val base = word.trim()
@@ -257,7 +257,7 @@ class GermanGrammar(private val context: Context) {
                     "Dativ" to (irregular["dative_plural"] ?: dativePlural(plural)), "Genitiv" to plural,
                 )
             }
-            sources += "irregular_nouns.yaml"
+            sources += "Irregular noun forms"
         }
         val definite = mapOf(
             "Maskulin" to mapOf("Nominativ" to "der", "Akkusativ" to "den", "Dativ" to "dem", "Genitiv" to "des"),
@@ -291,7 +291,7 @@ class GermanGrammar(private val context: Context) {
         val baseRecord = if (directRecord == null && analysis.base.isNotBlank()) irregularVerbs[analysis.base] else null
         val record = directRecord ?: baseRecord
         val source = when {
-            directRecord != null -> "irregular_verbs.yaml"
+            directRecord != null -> "Stored verb forms"
             baseRecord != null -> "Inherited from ${analysis.base}"
             else -> "Regular-rule engine"
         }
@@ -318,27 +318,27 @@ class GermanGrammar(private val context: Context) {
             baseRecord != null -> applyPrefixToParticiple(baseRecord.string("participle") ?: regularParticiple(analysis.base), analysis)
             else -> regularParticiple(canonical)
         }
-        val auxiliary = directRecord?.string("auxiliary") ?: baseRecord?.string("auxiliary") ?: auxiliaryOverrides[canonical]
-            ?: auxiliaryOverrides[analysis.base] ?: inferAuxiliary(canonical)
-        val note = record?.string("note").orEmpty()
+        val auxiliary = auxiliaryOverrides[canonical] ?: directRecord?.string("auxiliary")
+            ?: baseRecord?.string("auxiliary") ?: auxiliaryOverrides[analysis.base] ?: inferAuxiliary(canonical)
+        val note = record?.string("note") ?: if (record == null) "Forms are estimated from grammatical rules." else ""
         val infinitivePhrase = if (reflexive) "sich $canonical" else canonical
 
         val indicative = listOf(
             TenseCard("Präsens", simpleLines(present, reflexive)),
             TenseCard("Präteritum", simpleLines(preterite, reflexive)),
-            TenseCard("Futur I", compoundLines(werdenPresent, infinitivePhrase, reflexive)),
+            TenseCard("Futur I", compoundLines(werdenPresent, canonical, reflexive)),
             TenseCard("Perfekt", compoundLines(auxPresent.getValue(auxiliary), participle, reflexive)),
             TenseCard("Plusquamperfekt", compoundLines(auxPreterite.getValue(auxiliary), participle, reflexive)),
             TenseCard("Futur II", compoundLines(werdenPresent, "$participle $auxiliary", reflexive)),
         )
         val conjI = listOf(
             TenseCard("Präsens", simpleLines(k1, reflexive)),
-            TenseCard("Futur I", compoundLines(werdenK1, infinitivePhrase, reflexive)),
+            TenseCard("Futur I", compoundLines(werdenK1, canonical, reflexive)),
             TenseCard("Perfekt", compoundLines(auxK1.getValue(auxiliary), participle, reflexive)),
         )
         val conjII = listOf(
             TenseCard("Präteritum", simpleLines(k2, reflexive)),
-            TenseCard("Futur I", compoundLines(werdenK2, infinitivePhrase, reflexive)),
+            TenseCard("Futur I", compoundLines(werdenK2, canonical, reflexive)),
             TenseCard("Plusquamperfekt", compoundLines(auxK2.getValue(auxiliary), participle, reflexive)),
             TenseCard("Futur II", compoundLines(werdenK2, "$participle $auxiliary", reflexive)),
         )
@@ -349,11 +349,18 @@ class GermanGrammar(private val context: Context) {
         val baseImperativeIhr = record?.string("imperative_ihr") ?: regularPresent(finiteInfinitive)[4]
         val imperativeDuBase = if (usePrefixInheritance) applyImperativePrefix(baseImperativeDu, analysis) else baseImperativeDu
         val imperativeIhrBase = if (usePrefixInheritance) applyImperativePrefix(baseImperativeIhr, analysis) else baseImperativeIhr
+        fun imperative(form: String, middle: String): String =
+            listOf(form.substringBefore(' '), middle, form.substringAfter(' ', "")).filter(String::isNotBlank).joinToString(" ") + "!"
+        val formal = if (canonical == "sein") "seien" else present[5]
         val imperatives = listOf(
-            "${imperativeDuBase}${if (reflexive) " dich" else ""}!",
-            "${imperativeIhrBase}${if (reflexive) " euch" else ""}!",
-            "${if (reflexive) "${present[5].substringBefore(' ')} Sie sich" else "${present[5].substringBefore(' ')} Sie"}!",
+            imperative(imperativeDuBase, if (reflexive) "dich" else ""),
+            imperative(imperativeIhrBase, if (reflexive) "euch" else ""),
+            imperative(formal, if (reflexive) "Sie sich" else "Sie"),
         )
+        val finiteBase = present[5].substringBefore(' ')
+        val finitePrefix = present[5].substringAfter(' ', "")
+        val zuInfinitive = if (finitePrefix.isNotBlank() && finitePrefix + finiteBase == canonical)
+            finitePrefix + "zu" + finiteBase else "zu $canonical"
         return ConjugationResult(
             infinitive = infinitivePhrase,
             source = source,
@@ -363,7 +370,10 @@ class GermanGrammar(private val context: Context) {
             sections = sections,
             imperatives = imperatives,
             participles = listOf("Präsens" to presentParticiple(canonical), "Perfekt" to participle),
-            infinitives = listOf("Präsens" to infinitivePhrase, "Perfekt" to "${if (reflexive) "sich " else ""}$participle $auxiliary"),
+            infinitives = listOf("Präsens" to infinitivePhrase,
+                "Perfekt" to "${if (reflexive) "sich " else ""}$participle $auxiliary",
+                "zu + Infinitiv" to "${if (reflexive) "sich " else ""}$zuInfinitive",
+                "Perfekt mit zu" to "${if (reflexive) "sich " else ""}$participle zu $auxiliary"),
         )
     }
 
@@ -381,7 +391,7 @@ class GermanGrammar(private val context: Context) {
     }
 
     private fun simpleLines(forms: List<String>, reflexive: Boolean): List<String> = pronouns.indices.map { i ->
-        if (reflexive) "${pronouns[i]} ${forms[i]} ${reflexivePronouns[i]}" else "${pronouns[i]} ${forms[i]}"
+        if (reflexive) listOf(pronouns[i], forms[i].substringBefore(' '), reflexivePronouns[i], forms[i].substringAfter(' ', "")).filter(String::isNotBlank).joinToString(" ") else "${pronouns[i]} ${forms[i]}"
     }
     private fun compoundLines(finite: List<String>, tail: String, reflexive: Boolean): List<String> = pronouns.indices.map { i ->
         if (reflexive) "${pronouns[i]} ${finite[i]} ${reflexivePronouns[i]} $tail" else "${pronouns[i]} ${finite[i]} $tail"
@@ -389,6 +399,17 @@ class GermanGrammar(private val context: Context) {
 
     private data class Prefix(val prefix: String = "", val base: String = "", val separable: Boolean = false)
     private fun analyzePrefix(infinitive: String): Prefix {
+        // Resolve known strong bases before the regular-prefix fallback.
+        // Inseparable exceptions still inherit their base's vowel changes.
+        val knownBase = irregularVerbs.keys.asSequence()
+            .filter { it != infinitive && infinitive.endsWith(it) }
+            .map { base -> Prefix(infinitive.dropLast(base.length), base) }
+            .filter { it.prefix in separablePrefixes || it.prefix in inseparablePrefixes }
+            .maxByOrNull { it.prefix.length }
+        if (knownBase != null) {
+            return knownBase.copy(separable = infinitive !in nonSeparableExceptions &&
+                knownBase.prefix in separablePrefixes)
+        }
         if (infinitive in nonSeparableExceptions) return Prefix(base = infinitive)
         separablePrefixes.firstOrNull { infinitive.startsWith(it) && infinitive.length - it.length >= 3 }?.let {
             return Prefix(it, infinitive.removePrefix(it), true)
@@ -444,14 +465,19 @@ class GermanGrammar(private val context: Context) {
         val s = stem(base)
         val end = if (needsE(s)) "et" else "t"
         return when {
-            p.prefix.isBlank() -> if (inseparablePrefixes.any(base::startsWith) || base.endsWith("ieren")) s + end else "ge" + s + end
-            p.separable -> p.prefix + "ge" + s + end
+            p.prefix.isBlank() -> if (base in noGeExceptions || (base !in nonSeparableExceptions &&
+                inseparablePrefixes.any(base::startsWith)) || base.endsWith("ieren")) s + end else "ge" + s + end
+            p.separable -> p.prefix + (if (base.endsWith("ieren") || inseparablePrefixes.any(base::startsWith)) "" else "ge") + s + end
             else -> p.prefix + s + end
         }
     }
     private fun regularImperativeDu(infinitive: String): String {
         val s = stem(infinitive)
-        return if (s.endsWith("el")) s.dropLast(1) + "le" else s
+        return when {
+            infinitive.endsWith("eln") && s.endsWith("el") -> s.dropLast(2) + "le"
+            needsE(s) -> s + "e"
+            else -> s
+        }
     }
     private fun presentParticiple(infinitive: String): String = when {
         infinitive.endsWith("sein") -> infinitive.removeSuffix("sein") + "seiend"
@@ -459,26 +485,10 @@ class GermanGrammar(private val context: Context) {
         else -> infinitive + "d"
     }
     private fun stem(infinitive: String) = when { infinitive.endsWith("en") -> infinitive.dropLast(2); infinitive.endsWith("n") -> infinitive.dropLast(1); else -> infinitive }
-    private fun needsE(s: String) = s.endsWith("d") || s.endsWith("t") || Regex("[^aeiouäöüyrlmn][mn]$").containsMatchIn(s)
+    private fun needsE(s: String) = s.endsWith("d") || s.endsWith("t") || Regex("[^aeiouäöüyhrlmn][mn]$").containsMatchIn(s)
     private fun String.endsWithAny(vararg suffixes: String) = suffixes.any(::endsWith)
     private fun inferAuxiliary(infinitive: String): String = if (infinitive in setOf("gehen", "kommen", "fahren", "fliegen", "fallen", "steigen", "bleiben", "werden", "sein")) "sein" else "haben"
 
-    @Suppress("UNCHECKED_CAST")
-    private fun loadRoot(name: String): Map<Any?, Any?> = context.assets.open(name).bufferedReader().use { reader ->
-        (yaml.load<Any?>(reader) as? Map<Any?, Any?>).orEmpty()
-    }
-    private fun loadVerbData(): Map<String, Map<String, Any?>> {
-        val raw = loadRoot("irregular_verbs.yaml")["verbs"] as? Map<*, *> ?: emptyMap<Any?, Any?>()
-        return raw.entries.associate { (k, v) -> k.toString().lowercase(Locale.ROOT) to ((v as? Map<*, *>)?.entries?.associate { it.key.toString() to it.value }.orEmpty()) }
-    }
-    private fun loadAuxOverrides(): Map<String, String> {
-        val raw = loadRoot("irregular_verbs.yaml")["auxiliary_overrides"] as? Map<*, *> ?: return emptyMap()
-        return raw.entries.associate { it.key.toString().lowercase(Locale.ROOT) to it.value.toString() }
-    }
-    private fun loadSimpleStringMap(name: String): Map<String, String> = loadRoot(name).entries.associate { it.key.toString().lowercase(Locale.ROOT) to it.value.toString().trim() }
-    private fun loadNouns(): Map<String, Map<String, String>> = loadRoot("irregular_nouns.yaml").entries.associate { (k, v) ->
-        k.toString().lowercase(Locale.ROOT) to ((v as? Map<*, *>)?.entries?.filter { it.value != null }?.associate { it.key.toString() to it.value.toString().trim() }.orEmpty())
-    }
     private fun Map<String, Any?>.string(key: String): String? = this[key]?.toString()?.takeIf { it.isNotBlank() }
     private fun Map<String, Any?>.list(key: String): List<String>? = (this[key] as? List<*>)?.map { it.toString() }?.takeIf { it.size == 6 }
 
@@ -534,5 +544,6 @@ class GermanGrammar(private val context: Context) {
         private val separablePrefixes = setOf("auseinander", "durcheinander", "gegenüber", "hinterher", "nebeneinander", "vorwärts", "zusammen", "zurecht", "zurück", "dazwischen", "entgegen", "entlang", "herunter", "hinunter", "voraus", "vorbei", "weiter", "wieder", "heraus", "herein", "hinaus", "hinein", "herauf", "hinauf", "herab", "hinab", "heran", "voran", "empor", "fort", "frei", "heim", "nieder", "preis", "statt", "teil", "umher", "durch", "unter", "über", "um", "ab", "an", "auf", "aus", "bei", "ein", "fest", "her", "hin", "los", "mit", "nach", "vor", "weg", "zu").sortedByDescending { it.length }
         private val inseparablePrefixes = listOf("hinter", "wider", "miss", "emp", "ent", "ver", "zer", "be", "er", "ge")
         private val nonSeparableExceptions = setOf("antworten", "arbeiten", "beobachten", "beurteilen", "hinterfragen", "durchdringen", "durchqueren", "durchschauen", "durchsuchen", "überarbeiten", "überblicken", "überfordern", "überleben", "überlegen", "übergeben", "übermitteln", "übernachten", "übernehmen", "überprüfen", "überqueren", "überraschen", "übersehen", "übersetzen", "übertragen", "übertreffen", "überwachen", "überweisen", "überzeugen", "umarmen", "umgeben", "unterbrechen", "unterdrücken", "unterhalten", "unterrichten", "unterstützen", "unterlassen", "unternehmen", "unterscheiden", "unterstehen", "untersuchen", "unterzeichnen", "unterziehen", "wiederholen", "widerlegen", "widerrufen", "widersprechen", "widerstehen")
+        private val noGeExceptions = nonSeparableExceptions - setOf("antworten", "arbeiten")
     }
 }

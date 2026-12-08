@@ -38,12 +38,6 @@ val syncSharedAssets = tasks.register<Sync>("syncSharedAssets") {
     from(rootProject.file("../../../../../data/nd_german_project")) {
         include("dictionary.sqlite3")
     }
-    // Grammar exception databases used by the desktop app.
-    from(rootProject.file("../../../../data")) {
-        include("irregular_verbs.yaml")
-        include("irregular_adjectives.yaml")
-        include("irregular_nouns.yaml")
-    }
     into(generatedAssetsDir)
 }
 
@@ -55,8 +49,8 @@ android {
         applicationId = "com.nd_german.android"
         minSdk = 26
         targetSdk = 37
-        versionCode = 4
-        versionName = "0.1.3"
+        versionCode = 6
+        versionName = "0.1.5"
 
         // Shared defaults.
         buildConfigField("boolean", "PLAY_DISTRIBUTION", "false")
@@ -163,7 +157,6 @@ dependencies {
 
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("androidx.sqlite:sqlite-bundled:2.7.1")
-    implementation("org.yaml:snakeyaml:2.4")
 
     // Dropbox exists only in the owner's private debug build.
     debugImplementation("com.dropbox.core:dropbox-core-sdk:8.0.2")
