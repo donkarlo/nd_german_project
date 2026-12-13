@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (
     QApplication,
     QCompleter,
     QComboBox,
+    QCheckBox,
     QDialog,
     QDialogButtonBox,
     QFileDialog,
@@ -354,6 +355,24 @@ class DictionaryWindow(QMainWindow):
             language_row.addWidget(field, 1)
             self.language_search_boxes[language.lower()] = field
         outer.addLayout(language_row)
+        from PySide6.QtCore import QSettings
+        self.language_preferences = QSettings("noondreams", "nd_german_dictionary")
+        selected = self.language_preferences.value("languages", "german,english,persian,penglish")
+        self.enabled_languages = set(str(selected).split(",")) - {""}
+        self.language_checks = {}
+        checks = QHBoxLayout()
+        checks.addWidget(QLabel("Search / show languages:", tab))
+        for language in ("German", "English", "Persian", "Penglish"):
+            key = language.lower()
+            check = QCheckBox(language, tab)
+            check.setChecked(key in self.enabled_languages)
+            self.language_checks[key] = check
+            self.language_search_boxes[key].setVisible(key in self.enabled_languages)
+            check.toggled.connect(self._language_visibility_changed)
+            checks.addWidget(check)
+        checks.addStretch()
+        outer.insertLayout(1, checks)
+        self._update_language_placeholder()
 
         self.results = QTextBrowser(tab)
         self.results.setOpenExternalLinks(False)
@@ -405,8 +424,8 @@ class DictionaryWindow(QMainWindow):
       table { border-collapse: collapse; width: 100%; margin: 8px 0 18px 0; }
       th { background: #466eaa; color: white; font-weight: bold; padding: 8px; border: 1px solid #365786; }
       td { padding: 7px; border: 1px solid #aebfd6; }
-      tr:nth-child(odd) td { background: #ebf3ff; }
-      tr:nth-child(even) td { background: #dce9fa; }
+      tr:nth-child(odd) td { background: #edf4ff; }
+      tr:nth-child(even) td { background: #c3d7f2; }
       .group { background: #365786; color: white; font-weight: bold; }
       .form { font-size: 13pt; font-weight: bold; }
       .dash { color: #777; }
@@ -424,8 +443,9 @@ class DictionaryWindow(QMainWindow):
     def _table(headers: list[str], rows: list[list[str]]) -> str:
         head = "".join(f"<th>{html.escape(str(x))}</th>" for x in headers)
         body = []
-        for row in rows:
-            cells = "".join(f"<td>{html.escape(str(x))}</td>" for x in row)
+        for index, row in enumerate(rows):
+            color = "#edf4ff" if index % 2 == 0 else "#c3d7f2"
+            cells = "".join(f"<td style='background-color:{color}; color:#172d49'>{html.escape(str(x))}</td>" for x in row)
             body.append(f"<tr>{cells}</tr>")
         return f"<table><thead><tr>{head}</tr></thead><tbody>{''.join(body)}</tbody></table>"
 
@@ -733,53 +753,37 @@ class DictionaryWindow(QMainWindow):
                     field.blockSignals(False)
         self.search_timer.start()
 
+    def _update_language_placeholder(self):
+        names = [name.capitalize() for name in ("german", "english", "persian", "penglish") if name in self.enabled_languages]
+        self.search_box.setPlaceholderText("Search " + " · ".join(names) if names else "Select a language")
+        self.search_box.setEnabled(bool(names))
+
+    def _language_visibility_changed(self, _checked=False):
+        self.enabled_languages = {key for key, check in self.language_checks.items() if check.isChecked()}
+        self.language_preferences.setValue("languages", ",".join(sorted(self.enabled_languages)))
+        for key, field in self.language_search_boxes.items():
+            field.setVisible(key in self.enabled_languages)
+            if key not in self.enabled_languages:
+                field.blockSignals(True)
+                field.clear()
+                field.blockSignals(False)
+        self._update_language_placeholder()
+        self.perform_search()
+
     def perform_search(self) -> None:
         if self.index is None:
             return
-        active = next(
-            ((language, field.text()) for language, field in self.language_search_boxes.items() if field.text().strip()),
-            None,
-        )
+        from dictionary_core import normalize_text
+        from dictionary_languages import search_cached
+        active = next(((language, field.text()) for language, field in self.language_search_boxes.items()
+                       if language in self.enabled_languages and field.text().strip()), None)
         query = active[1] if active else self.search_box.text()
-        if active:
-            from dictionary_core import normalize_text
-            import re
-            q = normalize_text(query)
-            language = active[0]
-            def value_for(entry):
-                if language == "german":
-                    return entry.headword_norm
-                label = language.capitalize()
-                found = re.search(r"(?im)^" + label + r":\s*(.*)$", entry.raw)
-                return normalize_text(found.group(1)) if found else (
-                    entry.translation_norm if language == "english" else ""
-                )
-            found = []
-            for entry in self.index.entries:
-                value = value_for(entry)
-                if q and q in value:
-                    rank = 0 if value == q else 1 if value.startswith(q) else 2
-                    found.append((rank, len(value), entry))
-            found.sort(key=lambda item: (item[0], item[1], item[2].headword_norm))
-            entries = [item[2] for item in found[:int(self.settings["max_results"])]]
-            count = len(entries)
-        else:
-            matches = self.index.search(
-                query,
-                limit=int(self.settings["max_results"]),
-                fuzzy_threshold=int(self.settings["fuzzy_threshold"]),
-            )
-            entries = [match.entry for match in matches]
-            count = len(matches)
+        q = normalize_text(query)
+        languages = {active[0]} if active else self.enabled_languages
+        limit = int(self.settings["max_results"])
+        entries = search_cached(self.index, q, languages, limit)
         self._render_results(entries)
-        if query.strip():
-            self.status.setText(
-                f"{count} result(s) for “{query}” — {len(self.index.entries):,} entries indexed"
-            )
-        else:
-            self.status.setText(
-                f"Showing the first {len(matches)} of {len(self.index.entries):,} entries"
-            )
+        self.status.setText(f"{len(entries)} result(s) — {len(self.index.entries):,} entries indexed")
 
     def _render_results(self, entries: list[DictionaryEntry]) -> None:
         if not entries:

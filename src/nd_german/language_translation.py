@@ -116,6 +116,26 @@ def translate_to_english(german: str) -> str:
     ).strip()
 
 
+def translate_german_to_persian(raw: str) -> str:
+    """Translate directly from the German lemma; reject suspect verb outputs."""
+    german = clean_german_word(raw)
+    if not german:
+        return ""
+    entry = dictionary_core.parse_entry(raw)
+    payload = legacy._http_json([
+        ("client", "gtx"), ("sl", "de"), ("tl", "fa"), ("dt", "t"), ("q", german)
+    ])
+    if not isinstance(payload, list) or not payload or not isinstance(payload[0], list):
+        return ""
+    value = "".join(item[0] for item in payload[0]
+                    if isinstance(item, list) and item and isinstance(item[0], str)).strip()
+    if not re.search(r"[\u0600-\u06ff]", value):
+        return ""
+    if entry.role == "verb" and not re.search(r"(?:دن|تن)(?:\s|$|[؛;,،.)])", value):
+        return ""
+    return value
+
+
 def _complete_values(raw: str, values: dict[str, str]) -> tuple[dict[str, str], bool]:
     completed = dict(values)
     original = legacy.language_values(raw)
@@ -134,8 +154,8 @@ def _complete_values(raw: str, values: dict[str, str]) -> tuple[dict[str, str], 
                     completed["English"] = english
                     changed = True
 
-    if legacy.is_missing(completed["Persian"]) and not legacy.is_missing(completed["English"]):
-        persian = legacy.translate_to_persian(completed["English"])
+    if legacy.is_missing(completed["Persian"]):
+        persian = translate_german_to_persian(raw)
         if not legacy.is_missing(persian):
             completed["Persian"] = persian
             changed = True

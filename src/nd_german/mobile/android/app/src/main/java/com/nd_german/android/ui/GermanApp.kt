@@ -9,6 +9,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -24,6 +27,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -37,6 +41,7 @@ import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Sync
@@ -46,6 +51,7 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -72,6 +78,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.intl.Locale as ComposeLocale
@@ -83,6 +91,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nd_german.android.BuildConfig
 import com.nd_german.android.data.DictionaryEntry
+import com.nd_german.android.data.DictionaryLanguages
+import com.nd_german.android.data.dictionaryLanguages
 import com.nd_german.android.grammar.AdjectiveRow
 import com.nd_german.android.grammar.GrammarTables
 import com.nd_german.android.grammar.NounResult
@@ -118,6 +128,7 @@ fun GermanApp(viewModel: GermanViewModel) {
     val uriHandler = LocalUriHandler.current
     var selectedTab by remember { mutableStateOf(0) }
     var monetizationMenu by remember { mutableStateOf(false) }
+    var dictionaryMenu by remember { mutableStateOf(false) }
     var privacyPolicyOpen by remember { mutableStateOf(false) }
     var adjectivePrefill by remember { mutableStateOf("") }
     var syncDialog by remember { mutableStateOf(false) }
@@ -250,7 +261,13 @@ To request information, contact contact@noondreams.com. The full privacy policy 
         )
     }
 
+    // Keep every Scaffold slot (including ads and floating buttons) inside the
+    // system's safe drawing area on all Android versions and navigation modes.
     Scaffold(
+        modifier = Modifier.fillMaxSize()
+            .background(MaterialTheme.colorScheme.surface)
+            .safeDrawingPadding(),
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             Column {
                 Surface(tonalElevation = 2.dp) {
@@ -266,7 +283,7 @@ To request information, contact contact@noondreams.com. The full privacy policy 
                             Text(if (BuildConfig.PLAY_DISTRIBUTION) "German Learning" else "ND Deutsch", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                             Text(
                                 if (state.ready) {
-                                    if (BuildConfig.PLAY_DISTRIBUTION) "${state.databaseCount} entries"
+                                    if (BuildConfig.PLAY_DISTRIBUTION) "${state.databaseCount} entries · v${BuildConfig.VERSION_NAME}"
                                     else "${state.databaseCount} entries · ${state.sync.message}"
                                 } else state.status,
                                 style = MaterialTheme.typography.labelSmall,
@@ -274,6 +291,37 @@ To request information, contact contact@noondreams.com. The full privacy policy 
                                 overflow = TextOverflow.Ellipsis,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
+                        }
+                        if (selectedTab == 0) {
+                            Box {
+                                IconButton(onClick = { dictionaryMenu = true }) {
+                                    Icon(Icons.Default.Settings, contentDescription = "Dictionary languages and search history")
+                                }
+                                DropdownMenu(
+                                    expanded = dictionaryMenu,
+                                    onDismissRequest = { dictionaryMenu = false },
+                                ) {
+                                    Text("Search / show languages", modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp), fontWeight = FontWeight.Bold)
+                                    dictionaryLanguages.forEach { language ->
+                                        val checked = language in state.enabledLanguages
+                                        DropdownMenuItem(
+                                            text = { Text(language.replaceFirstChar { it.uppercase() }) },
+                                            leadingIcon = { Checkbox(checked = checked, onCheckedChange = null) },
+                                            onClick = { viewModel.setLanguageEnabled(language, !checked) },
+                                        )
+                                    }
+                                    if (state.searchHistory.isNotEmpty()) {
+                                        HorizontalDivider()
+                                        Text("Recent searches", modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp), fontWeight = FontWeight.Bold)
+                                        state.searchHistory.forEach { query ->
+                                            DropdownMenuItem(text = { Text(query, maxLines = 1, overflow = TextOverflow.Ellipsis) }, onClick = {
+                                                dictionaryMenu = false
+                                                viewModel.chooseHistory(query)
+                                            })
+                                        }
+                                    }
+                                }
+                            }
                         }
                         if (!BuildConfig.PLAY_DISTRIBUTION) {
                             IconButton(onClick = { syncDialog = true }) {
@@ -366,14 +414,13 @@ To request information, contact contact@noondreams.com. The full privacy policy 
             }
         },
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding)) {
+        Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
             when (selectedTab) {
                 0 -> DictionaryScreen(
                     state = state,
                     onQuery = viewModel::setQuery,
                     onLanguageQuery = viewModel::setLanguageQuery,
                     onSearch = { viewModel.performSearch(true) },
-                    onHistory = viewModel::chooseHistory,
                     onSpeak = ::speak,
                     onEdit = { editing = it },
                     onDelete = { deleting = it },
@@ -400,7 +447,6 @@ private fun DictionaryScreen(
     onQuery: (String) -> Unit,
     onLanguageQuery: (String, String) -> Unit,
     onSearch: () -> Unit,
-    onHistory: (String) -> Unit,
     onSpeak: (String) -> Unit,
     onEdit: (DictionaryEntry) -> Unit,
     onDelete: (DictionaryEntry) -> Unit,
@@ -412,9 +458,10 @@ private fun DictionaryScreen(
         OutlinedTextField(
             value = state.query,
             onValueChange = onQuery,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
             singleLine = true,
-            label = { Text("German · English · Penglish · Persian") },
+            enabled = state.enabledLanguages.isNotEmpty(),
+            label = { Text(if (state.enabledLanguages.isEmpty()) "Select a language" else "Search dictionary") },
             leadingIcon = { Icon(Icons.Default.Search, null) },
             trailingIcon = {
                 Row {
@@ -427,7 +474,7 @@ private fun DictionaryScreen(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            listOf("German", "Persian", "Penglish", "English").forEach { language ->
+            listOf("German", "Persian", "Penglish", "English").filter { it.lowercase(Locale.ROOT) in state.enabledLanguages }.forEach { language ->
                 val key = language.lowercase(Locale.ROOT)
                 OutlinedTextField(
                     value = state.languageQueries[key].orEmpty(),
@@ -440,11 +487,6 @@ private fun DictionaryScreen(
                 )
             }
         }
-        if (state.searchHistory.isNotEmpty()) {
-            LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                items(state.searchHistory) { item -> AssistChip(onClick = { onHistory(item) }, label = { Text(item, maxLines = 1) }) }
-            }
-        }
         Text(state.status, modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -452,7 +494,7 @@ private fun DictionaryScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             items(state.results, key = { it.index }) { entry ->
-                DictionaryCard(entry, onSpeak, onEdit, onDelete, onConjugate, onAdjective, onNoun)
+                DictionaryCard(entry, state.enabledLanguages, onSpeak, onEdit, onDelete, onConjugate, onAdjective, onNoun)
             }
             if (state.results.isEmpty() && state.ready) {
                 item { EmptyHint("No matching entry found. Try fewer characters or another spelling.") }
@@ -464,6 +506,7 @@ private fun DictionaryScreen(
 @Composable
 private fun DictionaryCard(
     entry: DictionaryEntry,
+    enabledLanguages: Set<String>,
     onSpeak: (String) -> Unit,
     onEdit: (DictionaryEntry) -> Unit,
     onDelete: (DictionaryEntry) -> Unit,
@@ -479,18 +522,18 @@ private fun DictionaryCard(
                 Text(entry.headword, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 Text(entry.role, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             }
-            MeaningBox("English", entry.english)
-            MeaningBox("Persian", entry.persian, rtl = true)
-            MeaningBox("Penglish", entry.penglish)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Pronunciation: ${if (entry.ipa.isBlank()) "—" else "[${entry.ipa}]"}", style = MaterialTheme.typography.bodySmall)
-            }
-            entry.detailLines().take(14).forEach { line ->
-                val isExample = line.lowercase(Locale.ROOT).startsWith("ex:")
-                Surface(
-                    shape = RoundedCornerShape(7.dp),
-                    color = if (isExample) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = .55f) else MaterialTheme.colorScheme.surface,
-                ) { Text(line, modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp), style = MaterialTheme.typography.bodyMedium) }
+            if ("english" in enabledLanguages) MeaningBox("English", entry.english)
+            if ("persian" in enabledLanguages) MeaningBox("Persian", entry.persian, rtl = true)
+            if ("penglish" in enabledLanguages) MeaningBox("Penglish", entry.penglish)
+            MeaningBox("Pronunciation", if (entry.ipa.isBlank()) "—" else "[${entry.ipa}]", plain = true)
+            MeaningBox("Grammatical role", entry.role, plain = true)
+            val details = entry.detailLines().mapNotNull { DictionaryLanguages.visibleDetail(it, enabledLanguages) }
+                .filterNot { it.substringBefore(':').trim().equals("Grammatical role", ignoreCase = true) }
+            val (grammar, rest) = details.partition { it.substringBefore(':').trim().lowercase(Locale.ROOT) in DictionaryLanguages.grammarLabels }
+            grammar.forEach { line -> MeaningBox(line.substringBefore(':'), line.substringAfter(':').trim(), grammar = true) }
+            rest.forEach { line ->
+                if (':' in line) MeaningBox(line.substringBefore(':'), line.substringAfter(':').trim(), example = line.startsWith("ex:", ignoreCase = true), plain = true)
+                else Text(line, style = MaterialTheme.typography.bodyMedium)
             }
             HorizontalDivider()
             Row(
@@ -511,12 +554,49 @@ private fun DictionaryCard(
     }
 }
 
+private val dictionaryFieldColors = mapOf(
+    "english" to Color(0xFF174EA6),
+    "persian" to Color(0xFF087348),
+    "penglish" to Color(0xFF8A4B08),
+    "pronunciation" to Color(0xFF6A389B),
+    "grammatical role" to Color(0xFF41536B),
+    "genitiv" to Color(0xFF006B73),
+    "plural" to Color(0xFFA42042),
+    "bedeutung" to Color(0xFF263A80),
+    "kollokation" to Color(0xFF895200),
+    "synonyme" to Color(0xFF416B20),
+    "antonyme" to Color(0xFFA13C24),
+    "ex" to Color(0xFF00618E),
+    "rektion" to Color(0xFF9C3067),
+    "verwendung" to Color(0xFF5C4F19),
+    "gebrauch" to Color(0xFF796124),
+    "wortfamilie" to Color(0xFF30655F),
+    "komparativ" to Color(0xFF7D3E83),
+    "superlativ" to Color(0xFF9B4210),
+    "präsens" to Color(0xFF245D9C),
+    "präteritum" to Color(0xFF77549C),
+    "perfekt" to Color(0xFF006B58),
+    "futur i" to Color(0xFF8F5200),
+    "konjunktiv i" to Color(0xFF466D36),
+    "konjunktiv ii" to Color(0xFF8C3851)
+)
+private fun dictionaryFieldColor(label: String): Color {
+    val key = label.trim().lowercase(Locale.ROOT)
+    return dictionaryFieldColors[if (key.startsWith("rektion ")) "rektion" else key] ?: Color(0xFF43536A)
+}
+
 @Composable
-private fun MeaningBox(label: String, value: String, rtl: Boolean = false) {
-    Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = .45f)) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp)) {
-            Text("$label: ", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.tertiary)
-            Text(value.ifBlank { "—" }, modifier = Modifier.weight(1f))
+private fun MeaningBox(label: String, value: String, rtl: Boolean = false, grammar: Boolean = false, example: Boolean = false, plain: Boolean = false) {
+    val background = when {
+        grammar -> Color(0xFFEDF4FF)
+        example -> Color(0xFFE1EDFF)
+        plain -> Color(0xFFF9FAFC)
+        else -> Color(0xFFFFF7CF)
+    }
+    Surface(shape = RoundedCornerShape(7.dp), color = background, contentColor = Color(0xFF172D49)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 6.dp)) {
+            Text("$label: ", fontWeight = FontWeight.Bold, color = dictionaryFieldColor(label), style = MaterialTheme.typography.bodyMedium)
+            Text(value.ifBlank { "—" }, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium.copy(textDirection = if (rtl) TextDirection.Rtl else TextDirection.Ltr))
         }
     }
 }
@@ -689,15 +769,15 @@ private fun AdjectiveScreen(viewModel: GermanViewModel, prefill: String) {
             Text("Detected: ${detected ?: "unknown determiner — showing all three declensions"}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (word.isBlank()) item { EmptyHint("Enter an adjective. The app supports strong, weak, mixed and automatic declension, including irregular adjective stems.") }
-        items(rows) { row -> AdjectiveRowCard(row) }
+        itemsIndexed(rows) { index, row -> AdjectiveRowCard(row, index) }
         item { Spacer(Modifier.height(20.dp)) }
     }
 }
 
 @Composable
-private fun AdjectiveRowCard(row: AdjectiveRow) {
-    OutlinedCard { Row(Modifier.fillMaxWidth().padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) { Text(row.declension, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary); Text("${row.case} · ${row.gender}", style = MaterialTheme.typography.bodySmall) }
+private fun AdjectiveRowCard(row: AdjectiveRow, index: Int) {
+    OutlinedCard(colors = grammarRowColors(index)) { Row(Modifier.fillMaxWidth().padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) { Text(row.declension, style = MaterialTheme.typography.labelMedium, color = Color(0xFF2F527F)); Text("${row.case} · ${row.gender}", style = MaterialTheme.typography.bodySmall) }
         Text(row.form, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
     } }
 }
@@ -732,15 +812,21 @@ private fun NounResultView(result: NounResult) {
                 if (result.note.isNotBlank()) Text(result.note, style = MaterialTheme.typography.bodySmall)
             } }
         }
-        items(result.rows) { row ->
-            OutlinedCard { Column(Modifier.padding(12.dp)) {
-                Text(row.case, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+        itemsIndexed(result.rows) { index, row ->
+            OutlinedCard(colors = grammarRowColors(index)) { Column(Modifier.padding(12.dp)) {
+                Text(row.case, fontWeight = FontWeight.Bold, color = Color(0xFF2F527F))
                 Row(Modifier.fillMaxWidth()) { Text("Singular", Modifier.width(90.dp), fontWeight = FontWeight.SemiBold); Text(row.singular, Modifier.weight(1f)); Text(row.singularEnding) }
                 Row(Modifier.fillMaxWidth()) { Text("Plural", Modifier.width(90.dp), fontWeight = FontWeight.SemiBold); Text(row.plural, Modifier.weight(1f)); Text(row.pluralEnding) }
             } }
         }
     }
 }
+
+@Composable
+private fun grammarRowColors(index: Int) = CardDefaults.outlinedCardColors(
+    containerColor = if (index % 2 == 0) Color(0xFFEDF4FF) else Color(0xFFC3D7F2),
+    contentColor = Color(0xFF172D49),
+)
 
 @Composable
 private fun GrammarTableScreen(
@@ -757,9 +843,9 @@ private fun GrammarTableScreen(
                 selectors.forEach { (spec, callback) -> Selector(spec.first, spec.second, spec.third, callback) }
             }
         }
-        items(rows) { row ->
-            OutlinedCard { Row(Modifier.fillMaxWidth().padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) { row.dropLast(1).forEachIndexed { i, value -> Text(value, style = if (i == 0) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodySmall, color = if (i == 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface) } }
+        itemsIndexed(rows) { index, row ->
+            OutlinedCard(colors = grammarRowColors(index)) { Row(Modifier.fillMaxWidth().padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) { row.dropLast(1).forEachIndexed { i, value -> Text(value, style = if (i == 0) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodySmall, color = if (i == 0) Color(0xFF2F527F) else Color(0xFF172D49)) } }
                 Text(row.lastOrNull().orEmpty(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             } }
         }

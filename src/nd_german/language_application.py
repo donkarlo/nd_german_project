@@ -59,6 +59,16 @@ def fast_index_search(self, query: str, limit: int = 20, fuzzy_threshold: int = 
     )
 
 
+FIELD_COLORS = {'english': '#174EA6', 'persian': '#087348', 'penglish': '#8A4B08', 'pronunciation': '#6A389B', 'grammatical role': '#41536B', 'genitiv': '#006B73', 'plural': '#A42042', 'bedeutung': '#263A80', 'kollokation': '#895200', 'synonyme': '#416B20', 'antonyme': '#A13C24', 'ex': '#00618E', 'rektion': '#9C3067', 'verwendung': '#5C4F19', 'gebrauch': '#796124', 'wortfamilie': '#30655F', 'komparativ': '#7D3E83', 'superlativ': '#9B4210', 'präsens': '#245D9C', 'präteritum': '#77549C', 'perfekt': '#006B58', 'futur i': '#8F5200', 'konjunktiv i': '#466D36', 'konjunktiv ii': '#8C3851'}
+
+def _field_label(label: str) -> str:
+    key = label.strip().casefold()
+    if key.startswith("rektion "):
+        key = "rektion"
+    color = FIELD_COLORS.get(key, "#43536A")
+    return f"<span style='color:{color}; font-weight:700'>{html.escape(label)}:</span>"
+
+
 def _detail_line(line: str) -> str:
     stripped = line.strip()
     if not stripped:
@@ -66,7 +76,7 @@ def _detail_line(line: str) -> str:
     if stripped.casefold().startswith("ex:"):
         return (
             "<div class='example-line' dir='ltr'>"
-            "<span class='field-label'>ex:</span> "
+            + _field_label("ex") + " "
             + html.escape(stripped[3:].strip())
             + "</div>"
         )
@@ -74,7 +84,7 @@ def _detail_line(line: str) -> str:
     if match:
         return (
             "<div class='detail-line'>"
-            f"<span class='field-label'>{html.escape(match.group(1))}:</span> "
+            f"{_field_label(match.group(1))} "
             f"{html.escape(match.group(2))}</div>"
         )
     return f"<div class='detail-line'>{html.escape(stripped)}</div>"
@@ -103,13 +113,12 @@ def render_results(self, entries) -> None:
     css = """
     <style>
       body { font-family:sans-serif; font-size:11pt; line-height:1.62; }
-      .entry-card { margin:30px 42px; padding:16px 18px; border:1px solid #b8bec7; border-radius:8px; line-height:1.62; }
+      .entry-card { margin:14px 12px; padding:12px 14px; border:1px solid #b8bec7; border-radius:8px; line-height:1.62; }
       .head-row { font-size:16pt; font-weight:700; margin-bottom:13px; line-height:1.5; direction:ltr; text-align:left; }
       .speaker { text-decoration:none; font-size:12pt; vertical-align:middle; }
       .headword { vertical-align:middle; }
       .meaning-box { background:#fff7cf; border-radius:4px; padding:8px 10px; margin:5px 0; line-height:1.62; direction:ltr; text-align:left; }
       .persian-value { display:inline-block; direction:rtl; text-align:right; unicode-bidi:embed; margin-left:7px; }
-      .field-label { color:#6f42c1; font-weight:700; }
       .meta-line { margin-top:9px; line-height:1.62; }
       .example-line { background:#dcecff; padding:8px 10px; margin:4px 0; line-height:1.62; }
       .detail-line { margin:7px 0; line-height:1.62; }
@@ -141,25 +150,28 @@ def render_results(self, entries) -> None:
             )
         speaker_gap = "&nbsp;&nbsp;&nbsp;" if speaker else ""
 
-        meanings = (
-            f"<div class='meaning-box'><span class='field-label'>English:</span> "
-            f"{html.escape(values['English'])}</div>"
-            "<div class='meaning-box'><span class='field-label'>Persian:</span> "
-            f"<span class='persian-value' dir='rtl'>{html.escape(values['Persian'])}</span></div>"
-            f"<div class='meaning-box'><span class='field-label'>Penglish:</span> "
-            f"{html.escape(values['Penglish'])}</div>"
+        enabled = getattr(self, "enabled_languages", {"german", "english", "persian", "penglish"})
+        meanings = "".join(
+            f"<div class='meaning-box'>{_field_label(label)} " +
+            (f"<span class='persian-value' dir='rtl'>{html.escape(values[label])}</span>" if label == "Persian" else html.escape(values[label])) + "</div>"
+            for label in ("English", "Persian", "Penglish") if label.lower() in enabled
         )
         meta = (
-            "<div class='meta-line'><span class='field-label'>Pronunciation:</span> "
+            f"<div class='meta-line'>{_field_label('Pronunciation')} "
             f"[{html.escape(ipa)}]</div>"
-            "<div class='meta-line'><span class='field-label'>Grammatical role:</span> "
+            f"<div class='meta-line'>{_field_label('Grammatical role')} "
             f"{html.escape(role)}</div>"
         )
+        from dictionary_languages import visible_detail
+        grammar_labels = {"plural", "genitiv", "rektion", "komparativ", "superlativ"}
+        detail_rows = [visible_detail(line, enabled) for line in entry.raw.splitlines()[1:]
+                       if not enrichment.EXPLICIT_MEANING_RE.match(line.strip())]
+        grammar = [line for line in detail_rows if line.partition(":")[0].strip().casefold() in grammar_labels]
+        rest = [line for line in detail_rows if line and line not in grammar]
         details = "".join(
-            _detail_line(line)
-            for line in entry.raw.splitlines()[1:]
-            if not enrichment.EXPLICIT_MEANING_RE.match(line.strip())
-        )
+            "<div style='background:#ebf3ff; padding:6px; margin:4px 0'>" + _detail_line(line) + "</div>"
+            for line in grammar
+        ) + "".join(_detail_line(line) for line in rest)
 
         links: list[str] = []
         encoded = quote(word, safe="")
@@ -359,7 +371,7 @@ def idle_window_init(original_init):
     def init(self, settings_path, settings) -> None:
         wrapped_init(self, settings_path, settings)
         _install_noun_tab(self, settings_path, settings)
-        self.search_timer.setInterval(max(220, int(settings.get("search_debounce_ms", 80))))
+        self.search_timer.setInterval(max(80, int(settings.get("search_debounce_ms", 80))))
         self.search_box.editingFinished.connect(lambda: refresh_generated(self, force=True))
         self.search_box.returnPressed.connect(lambda: refresh_generated(self, force=True))
 

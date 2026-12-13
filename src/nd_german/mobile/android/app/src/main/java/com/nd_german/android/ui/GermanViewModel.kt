@@ -8,11 +8,13 @@ import androidx.lifecycle.viewModelScope
 import com.nd_german.android.BuildConfig
 import com.nd_german.android.GermanApplication
 import com.nd_german.android.data.DictionaryEntry
+import com.nd_german.android.data.dictionaryLanguages
 import com.nd_german.android.data.SyncState
 import com.nd_german.android.grammar.AdjectiveRow
 import com.nd_german.android.grammar.ConjugationResult
 import com.nd_german.android.grammar.NounResult
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -29,6 +31,7 @@ data class GermanUiState(
     val databaseCount: Int = 0,
     val query: String = "",
     val languageQueries: Map<String, String> = emptyMap(),
+    val enabledLanguages: Set<String> = dictionaryLanguages.toSet(),
     val activeLanguage: String? = null,
     val results: List<DictionaryEntry> = emptyList(),
     val searchHistory: List<String> = emptyList(),
@@ -54,6 +57,7 @@ class GermanViewModel(private val app: GermanApplication) : ViewModel() {
     private val _state = MutableStateFlow(
         GermanUiState(
             sync = syncManager.initialState(),
+            enabledLanguages = prefs.getStringSet("languages", dictionaryLanguages.toSet()).orEmpty().toSet(),
             searchHistory = prefs.getStringSet("history", emptySet()).orEmpty().toList(),
         )
     )
@@ -104,8 +108,8 @@ class GermanViewModel(private val app: GermanApplication) : ViewModel() {
     ) {
         val count = database.count()
         val language = _state.value.activeLanguage
-        val results = if (language == null) database.search(_state.value.query)
-            else database.searchLanguage(_state.value.languageQueries[language].orEmpty(), language)
+        val results = if (language == null) database.searchSelected(_state.value.query, _state.value.enabledLanguages)
+            else database.searchSelected(_state.value.languageQueries[language].orEmpty(), setOf(language).intersect(_state.value.enabledLanguages))
         _state.update {
             it.copy(
                 ready = true,
@@ -144,11 +148,18 @@ class GermanViewModel(private val app: GermanApplication) : ViewModel() {
 
     fun setQuery(value: String) {
         _state.update { it.copy(query = value, languageQueries = emptyMap(), activeLanguage = null, error = null) }
-        searchJob?.cancel()
-        searchJob = viewModelScope.launch {
-            delay(80)
-            performSearch(recordHistory = false)
+        scheduleSearch(recordHistory = false, debounceMs = 180)
+    }
+
+    fun setLanguageEnabled(language: String, enabled: Boolean) {
+        _state.update { current ->
+            val selected = if (enabled) current.enabledLanguages + language else current.enabledLanguages - language
+            current.copy(enabledLanguages = selected,
+                languageQueries = current.languageQueries.filterKeys { it in selected },
+                activeLanguage = current.activeLanguage?.takeIf { it in selected })
         }
+        prefs.edit().putStringSet("languages", _state.value.enabledLanguages).apply()
+        performSearch(false)
     }
 
     fun setLanguageQuery(language: String, value: String) {
@@ -160,11 +171,7 @@ class GermanViewModel(private val app: GermanApplication) : ViewModel() {
                 error = null,
             )
         }
-        searchJob?.cancel()
-        searchJob = viewModelScope.launch {
-            delay(80)
-            performSearch(recordHistory = false)
-        }
+        scheduleSearch(recordHistory = false, debounceMs = 180)
     }
 
     fun chooseHistory(value: String) {
@@ -172,12 +179,17 @@ class GermanViewModel(private val app: GermanApplication) : ViewModel() {
         performSearch(recordHistory = true)
     }
 
-    fun performSearch(recordHistory: Boolean = true) {
+    fun performSearch(recordHistory: Boolean = true) = scheduleSearch(recordHistory)
+
+    private fun scheduleSearch(recordHistory: Boolean, debounceMs: Long = 0) {
         searchJob?.cancel()
-        viewModelScope.launch {
-            val language = _state.value.activeLanguage
-            val query = (if (language == null) _state.value.query else _state.value.languageQueries[language].orEmpty()).trim()
-            runCatching { if (language == null) database.search(query) else database.searchLanguage(query, language) }
+        searchJob = viewModelScope.launch {
+            if (debounceMs > 0) delay(debounceMs)
+            val snapshot = _state.value
+            val language = snapshot.activeLanguage
+            val query = (if (language == null) snapshot.query else snapshot.languageQueries[language].orEmpty()).trim()
+            val languages = if (language == null) snapshot.enabledLanguages else setOf(language).intersect(snapshot.enabledLanguages)
+            runCatching { database.searchSelected(query, languages) }
                 .onSuccess { results ->
                     if (recordHistory && query.isNotBlank()) addHistory(query)
                     _state.update {
@@ -192,7 +204,7 @@ class GermanViewModel(private val app: GermanApplication) : ViewModel() {
                         )
                     }
                 }
-                .onFailure(::showError)
+                .onFailure { if (it !is CancellationException) showError(it) }
         }
     }
 

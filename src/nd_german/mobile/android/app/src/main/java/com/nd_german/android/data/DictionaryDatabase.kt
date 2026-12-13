@@ -7,6 +7,8 @@ import androidx.sqlite.execSQL
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.nd_german.android.BuildConfig
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -205,6 +207,44 @@ class DictionaryDatabase(private val context: Context) {
                     )
                     .take(limit)
                     .map { it.second }
+            }
+        }
+    }
+
+    /** Rank full lexical meanings before partial matches, across selected languages only. */
+    suspend fun searchSelected(query: String, languages: Set<String>, limit: Int = 20): List<DictionaryEntry> = withContext(Dispatchers.IO) {
+        if (languages.isEmpty() || limit <= 0) return@withContext emptyList()
+        mutex.withLock {
+            val q = DictionaryText.normalize(query)
+            open().use { conn ->
+                if (q.isBlank()) return@use selectEntries(conn, "SELECT ${columns()} FROM entries ORDER BY entry_index LIMIT ?") {
+                    it.bindLong(1, limit.toLong())
+                }
+                val candidate = if ("english" in languages) q.removePrefix("to ") else q
+                // search_norm contains every normalized field; the exact scope is enforced below.
+                val context = currentCoroutineContext()
+                val comparator = compareBy<Pair<DictionaryLanguages.Rank, DictionaryEntry>> { it.first.priority }
+                    .thenBy { if (q.startsWith("to ") && it.second.role == "verb") 0 else 1 }
+                    .thenBy { it.first.length }
+                    .thenBy { it.second.headwordNorm }
+                val top = java.util.PriorityQueue(maxOf(1, limit), comparator.reversed())
+                conn.prepare("SELECT ${columns()} FROM entries WHERE search_norm LIKE ? OR lexeme_norm LIKE ?").use { stmt ->
+                    stmt.bindText(1, "%$candidate%")
+                    stmt.bindText(2, "%$candidate%")
+                    while (stmt.step()) {
+                        context.ensureActive()
+                        val entry = row(stmt)
+                        val rank = DictionaryLanguages.rank(entry, q, languages) ?: continue
+                        val match = rank to entry
+                        if (top.size < limit) top.add(match)
+                        else if (comparator.compare(match, top.peek()) < 0) {
+                            top.poll()
+                            top.add(match)
+                        }
+                    }
+                }
+                val ranked = top.sortedWith(comparator).map { it.second }
+                if (ranked.isEmpty() && "german" in languages && q.length >= 3) fuzzyGermanCandidates(conn, q, limit) else ranked
             }
         }
     }

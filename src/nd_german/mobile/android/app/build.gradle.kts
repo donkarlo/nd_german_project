@@ -49,8 +49,8 @@ android {
         applicationId = "com.nd_german.android"
         minSdk = 26
         targetSdk = 37
-        versionCode = 6
-        versionName = "0.1.5"
+        versionCode = 12
+        versionName = "0.1.11"
 
         // Shared defaults.
         buildConfigField("boolean", "PLAY_DISTRIBUTION", "false")

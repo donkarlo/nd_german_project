@@ -11,7 +11,7 @@ import os
 import re
 import subprocess
 
-from PySide6.QtCore import QEvent, QObject, Qt
+from PySide6.QtCore import QEvent, QObject, Qt, QTimer
 from PySide6.QtDBus import QDBusConnection, QDBusInterface, QDBusMessage
 from PySide6.QtWidgets import QLineEdit
 
@@ -134,6 +134,21 @@ class DictionaryKeyboardController(QObject):
         if event.type() == QEvent.Type.FocusIn:
             language = self._fields.get(watched)
             if language is not None:
-                if not self._gnome.select(language):
-                    self._keyboard.select(language)
+                # Let Qt and the window manager finish focus/input-context setup
+                # before changing GNOME's global input source. Switching inline
+                # during FocusIn can be overwritten by that setup, especially
+                # after the desktop's language or input configuration changes.
+                field = watched
+                QTimer.singleShot(
+                    50,
+                    lambda field=field, language=language: self._select_if_focused(
+                        field, language
+                    ),
+                )
         return False
+
+    def _select_if_focused(self, field: QLineEdit, language: str) -> None:
+        if not field.hasFocus():
+            return
+        if not self._gnome.select(language):
+            self._keyboard.select(language)

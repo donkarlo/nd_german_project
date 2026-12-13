@@ -168,8 +168,8 @@ def _complete_values(
                     completed["English"] = english
                     changed = True
 
-    if legacy.is_missing(completed["Persian"]) and not legacy.is_missing(completed["English"]):
-        persian = legacy.translate_to_persian(completed["English"])
+    if legacy.is_missing(completed["Persian"]):
+        persian = previous.translate_german_to_persian(raw)
         if not legacy.is_missing(persian):
             completed["Persian"] = persian
             changed = True
