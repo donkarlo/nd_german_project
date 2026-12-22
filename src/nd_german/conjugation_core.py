@@ -241,6 +241,7 @@ class IrregularVerbDatabase:
     def __init__(
         self, records: Iterable[VerbRecord], auxiliary_overrides: dict[str, str] | None = None
     ) -> None:
+        self.regular_notes = {}
         self.records = {record.infinitive: record for record in records}
         self.auxiliary_overrides = {
             str(key).lower(): str(value) for key, value in (auxiliary_overrides or {}).items()
@@ -304,7 +305,12 @@ class IrregularVerbDatabase:
     def from_sqlite(cls, path: str | Path) -> "IrregularVerbDatabase":
         from grammar_storage import read_grammar
         verbs, auxiliaries, _, _ = read_grammar(path)
-        return cls((VerbRecord.from_mapping(key, record) for key, record in verbs.items()), auxiliaries)
+        # A usage note alone does not override regular conjugation rules.
+        notes = {key: record["note"] for key, record in verbs.items() if set(record) == {"note"}}
+        database = cls((VerbRecord.from_mapping(key, record)
+                        for key, record in verbs.items() if key not in notes), auxiliaries)
+        database.regular_notes = notes
+        return database
 
     def auxiliary_for(self, infinitive: str, default: str) -> str:
         return self.auxiliary_overrides.get(infinitive, default)
@@ -637,6 +643,8 @@ class GermanConjugator:
             imperative_ihr = self._apply_prefix_one(imperative_ihr, form_analysis)
             source = "regular rule"
             note = "Regular forms are estimated from grammatical rules; some verbs may require an exception."
+
+            note = self.database.regular_notes.get(infinitive, note)
 
         if infinitive != entered_infinitive:
             correction = f'Input “{entered_infinitive}” was interpreted as “{infinitive}”.'

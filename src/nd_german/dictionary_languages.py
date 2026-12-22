@@ -5,7 +5,9 @@ from dictionary_core import normalize_text
 
 LANGUAGES = ("german", "english", "persian", "penglish")
 
-@lru_cache(maxsize=4096)
+# A common two-letter query touches almost all 17k entries. Keep a full
+# working set. Raw text in the key invalidates edited translations.
+@lru_cache(maxsize=24576)
 def fields(raw, headword, lexeme, translation):
     values = {}
     for line in raw.splitlines()[1:]:
@@ -65,7 +67,7 @@ def visible_detail(line, languages):
         return ""
     return line
 
-def search_cached(index, query, languages, limit):
+def search_cached(index, query, languages, limit, cancelled=None):
     """Match the live SQLite database without rebuilding the entire in-memory index."""
     from types import SimpleNamespace
     import sqlite3
@@ -82,6 +84,8 @@ def search_cached(index, query, languages, limit):
     def sorted_matches(candidates):
         found = []
         for candidate in candidates:
+            if cancelled is not None and cancelled():
+                return []
             score = rank(candidate, query, languages)
             if score is not None:
                 found.append((score[0], 0 if query.startswith("to ") and candidate.role == "verb" else 1,
@@ -131,6 +135,8 @@ def search_cached(index, query, languages, limit):
                     translation=tr, role=role, headword_norm=hn)
                     for i,raw,h,lex,tr,role,hn in rows)
                 ids = [e.index for e in sorted_matches(candidates)]
+                if cancelled is not None and cancelled():
+                    return []
                 if not ids and "german" in languages and len(query)>=3:
                     rows = conn.execute(
                         "SELECT entry_index,lexeme_norm,headword_norm FROM entries "

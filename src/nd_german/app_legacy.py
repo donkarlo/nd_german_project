@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import argparse
+from copy import copy
+from threading import Event
 import html
 import os
 import sys
@@ -241,6 +243,36 @@ class AddEntryDialog(QDialog):
         self.accept()
 
 
+class SearchSignals(QObject):
+    finished = Signal(object, object, object, object, str)
+
+
+class DictionarySearchTask(QRunnable):
+    def __init__(self, index, query, languages, limit, token):
+        super().__init__()
+        self.signals = SearchSignals()
+        self.token = token
+        self.source = index
+        # SQLite refreshes candidate rows and may rebuild the entire index.
+        # Keep those writes private until the UI accepts the result.
+        self.snapshot = copy(index)
+        self.snapshot.entries = index.entries.copy()
+        self.args = query, frozenset(languages), limit
+
+    @Slot()
+    def run(self):
+        if self.token.is_set():
+            return
+        try:
+            from dictionary_languages import search_cached
+            entries = search_cached(self.snapshot, *self.args, cancelled=self.token.is_set)
+            error = ""
+        except Exception as exc:
+            entries, error = [], str(exc)
+        if not self.token.is_set():
+            self.signals.finished.emit(self.token, self.source, self.snapshot, entries, error)
+
+
 class DictionaryWindow(QMainWindow):
     def __init__(self, settings_path: Path, settings: dict[str, Any]) -> None:
         super().__init__()
@@ -287,6 +319,9 @@ class DictionaryWindow(QMainWindow):
         self.tabs.addTab(self._build_adjective_tab(), "Adjektivendungen")
         self.setCentralWidget(self.tabs)
 
+        self._search_pool = QThreadPool(self)
+        self._search_pool.setMaxThreadCount(1)
+        self._search_token = Event()
         self.search_timer = QTimer(self)
         self.search_timer.setSingleShot(True)
         self.search_timer.setInterval(int(settings["search_debounce_ms"]))
@@ -739,6 +774,7 @@ class DictionaryWindow(QMainWindow):
                 field.blockSignals(True)
                 field.clear()
                 field.blockSignals(False)
+        self._search_token.set()
         self.search_timer.start()
 
     def _language_search_changed(self, current: QLineEdit) -> None:
@@ -751,6 +787,7 @@ class DictionaryWindow(QMainWindow):
                     field.blockSignals(True)
                     field.clear()
                     field.blockSignals(False)
+        self._search_token.set()
         self.search_timer.start()
 
     def _update_language_placeholder(self):
@@ -774,14 +811,29 @@ class DictionaryWindow(QMainWindow):
         if self.index is None:
             return
         from dictionary_core import normalize_text
-        from dictionary_languages import search_cached
+        self.search_timer.stop()
+        self._search_token.set()
+        self._search_pool.clear()
+        self._search_token = Event()
         active = next(((language, field.text()) for language, field in self.language_search_boxes.items()
                        if language in self.enabled_languages and field.text().strip()), None)
         query = active[1] if active else self.search_box.text()
         q = normalize_text(query)
         languages = {active[0]} if active else self.enabled_languages
         limit = int(self.settings["max_results"])
-        entries = search_cached(self.index, q, languages, limit)
+        task = DictionarySearchTask(self.index, q, languages, limit, self._search_token)
+        task.signals.finished.connect(self._accept_search, Qt.ConnectionType.QueuedConnection)
+        self.status.setText("Searching…")
+        self._search_pool.start(task)
+
+    @Slot(object, object, object, object, str)
+    def _accept_search(self, token, source, snapshot, entries, error):
+        if token is not self._search_token or token.is_set() or source is not self.index:
+            return
+        if error:
+            self.status.setText(f"Search failed: {error}")
+            return
+        self.index = snapshot
         self._render_results(entries)
         self.status.setText(f"{len(entries)} result(s) — {len(self.index.entries):,} entries indexed")
 
