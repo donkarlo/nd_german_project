@@ -33,6 +33,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
@@ -313,10 +314,11 @@ To request information, contact contact@noondreams.com. The full privacy policy 
                                     if (state.searchHistory.isNotEmpty()) {
                                         HorizontalDivider()
                                         Text("Recent searches", modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp), fontWeight = FontWeight.Bold)
-                                        state.searchHistory.forEach { query ->
-                                            DropdownMenuItem(text = { Text(query, maxLines = 1, overflow = TextOverflow.Ellipsis) }, onClick = {
+                                        state.searchHistory.indices.reversed().forEach { position ->
+                                            val entry = state.searchHistory[position]
+                                            DropdownMenuItem(text = { Text(entry.label, maxLines = 1, overflow = TextOverflow.Ellipsis) }, onClick = {
                                                 dictionaryMenu = false
-                                                viewModel.chooseHistory(query)
+                                                viewModel.chooseHistory(position)
                                             })
                                         }
                                     }
@@ -421,6 +423,8 @@ To request information, contact contact@noondreams.com. The full privacy policy 
                     onQuery = viewModel::setQuery,
                     onLanguageQuery = viewModel::setLanguageQuery,
                     onSearch = { viewModel.performSearch(true) },
+                    onBack = viewModel::goBack,
+                    onForward = viewModel::goForward,
                     onSpeak = ::speak,
                     onEdit = { editing = it },
                     onDelete = { deleting = it },
@@ -447,6 +451,8 @@ private fun DictionaryScreen(
     onQuery: (String) -> Unit,
     onLanguageQuery: (String, String) -> Unit,
     onSearch: () -> Unit,
+    onBack: () -> Unit,
+    onForward: () -> Unit,
     onSpeak: (String) -> Unit,
     onEdit: (DictionaryEntry) -> Unit,
     onDelete: (DictionaryEntry) -> Unit,
@@ -487,7 +493,15 @@ private fun DictionaryScreen(
                 )
             }
         }
-        Text(state.status, modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(state.status, modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            IconButton(onClick = onBack, enabled = state.canGoBack, modifier = Modifier.size(36.dp)) {
+                Icon(Icons.Default.ArrowBack, "Previous dictionary search")
+            }
+            IconButton(onClick = onForward, enabled = state.canGoForward, modifier = Modifier.size(36.dp)) {
+                Icon(Icons.Default.ArrowForward, "Next dictionary search")
+            }
+        }
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 96.dp),

@@ -49,56 +49,52 @@ def _make_history_button(window, *, back: bool) -> QToolButton:
     return button
 
 
+def _current_search(window):
+    for language, field in window.language_search_boxes.items():
+        if language in window.enabled_languages and field.text().strip():
+            return language, field.text().strip()
+    query = window.search_box.text().strip()
+    return ("main", query) if query else None
+
+
+def _describe(entry):
+    source, query = entry
+    return query if source == "main" else f"{source.capitalize()}: {query}"
+
+
 def _update_history_buttons(window) -> None:
     history = getattr(window, "_dictionary_search_history", [])
     index = int(getattr(window, "_dictionary_search_history_index", -1))
-
     can_back = index > 0
     can_forward = 0 <= index < len(history) - 1
     window.search_back_button.setEnabled(can_back)
     window.search_forward_button.setEnabled(can_forward)
-
-    if can_back:
-        previous = history[index - 1]
-        window.search_back_button.setToolTip(f'Back to “{previous}”  (Alt+Left)')
-    else:
-        window.search_back_button.setToolTip("No previous search  (Alt+Left)")
-
-    if can_forward:
-        following = history[index + 1]
-        window.search_forward_button.setToolTip(f'Forward to “{following}”  (Alt+Right)')
-    else:
-        window.search_forward_button.setToolTip("No next search  (Alt+Right)")
+    window.search_back_button.setToolTip(
+        f'Back to “{_describe(history[index - 1])}”  (Alt+Left)' if can_back
+        else "No previous search  (Alt+Left)")
+    window.search_forward_button.setToolTip(
+        f'Forward to “{_describe(history[index + 1])}”  (Alt+Right)' if can_forward
+        else "No next search  (Alt+Right)")
 
 
 def _commit_current_search(window) -> None:
     if getattr(window, "_dictionary_history_navigating", False):
         return
-
-    query = window.search_box.text().strip()
-    if not query:
+    entry = _current_search(window)
+    if entry is None:
         return
-
     history = list(getattr(window, "_dictionary_search_history", []))
     index = int(getattr(window, "_dictionary_search_history_index", -1))
-
-    if 0 <= index < len(history) and history[index] == query:
+    if 0 <= index < len(history) and history[index] == entry:
         _update_history_buttons(window)
         return
-
-    # A new search after going Back creates a new branch, exactly like a browser.
+    # A new query after Back starts a new branch, just like a browser.
     if 0 <= index < len(history) - 1:
-        history = history[: index + 1]
-
-    # Avoid adjacent duplicates while still allowing the same query again later.
-    if not history or history[-1] != query:
-        history.append(query)
-
-    if len(history) > _MAX_HISTORY:
-        history = history[-_MAX_HISTORY:]
-
-    window._dictionary_search_history = history
-    window._dictionary_search_history_index = len(history) - 1
+        history = history[:index + 1]
+    if not history or history[-1] != entry:
+        history.append(entry)
+    window._dictionary_search_history = history[-_MAX_HISTORY:]
+    window._dictionary_search_history_index = len(window._dictionary_search_history) - 1
     _update_history_buttons(window)
 
 
@@ -106,18 +102,15 @@ def _schedule_history_commit(window, _text: str = "") -> None:
     if getattr(window, "_dictionary_history_navigating", False):
         window._dictionary_history_timer.stop()
         return
-    if window.search_box.text().strip():
-        window._dictionary_history_timer.start()
-    else:
-        window._dictionary_history_timer.stop()
+    # The legacy field handlers clear the other inputs during this same signal.
+    # Read the final active input when the debounce expires.
+    window._dictionary_history_timer.start()
 
 
 def _navigate_history(window, step: int) -> None:
-    # Preserve a just-typed query before moving away from it.
     if window._dictionary_history_timer.isActive():
         window._dictionary_history_timer.stop()
         _commit_current_search(window)
-
     history = getattr(window, "_dictionary_search_history", [])
     index = int(getattr(window, "_dictionary_search_history_index", -1))
     target = index + step
@@ -125,18 +118,29 @@ def _navigate_history(window, step: int) -> None:
         _update_history_buttons(window)
         return
 
+    source, query = history[target]
     window._dictionary_history_navigating = True
     try:
         window.search_timer.stop()
-        window.search_box.setText(history[target])
+        fields = [window.search_box, *window.language_search_boxes.values()]
+        for field in fields:
+            old = field.blockSignals(True)
+            field.clear()
+            field.blockSignals(old)
+        if source != "main" and source not in window.enabled_languages:
+            # The historical field must be visible to restore its original scope.
+            window.language_checks[source].setChecked(True)
+        field = window.search_box if source == "main" else window.language_search_boxes[source]
+        old = field.blockSignals(True)
+        field.setText(query)
+        field.blockSignals(old)
         window._dictionary_search_history_index = target
         window.search_timer.stop()
         window.perform_search()
-        window.search_box.setFocus()
-        window.search_box.setCursorPosition(len(window.search_box.text()))
+        field.setFocus()
+        field.setCursorPosition(len(query))
     finally:
         window._dictionary_history_navigating = False
-
     _update_history_buttons(window)
 
 
@@ -149,7 +153,7 @@ def _dictionary_tab_with_history(original):
         if top is None:
             return tab
 
-        self._dictionary_search_history: list[str] = []
+        self._dictionary_search_history: list[tuple[str, str]] = []
         self._dictionary_search_history_index = -1
         self._dictionary_history_navigating = False
 
@@ -163,9 +167,10 @@ def _dictionary_tab_with_history(original):
         self._dictionary_history_timer.setInterval(_HISTORY_DELAY_MS)
         self._dictionary_history_timer.timeout.connect(lambda: _commit_current_search(self))
 
-        self.search_box.textChanged.connect(lambda text: _schedule_history_commit(self, text))
-        self.search_box.returnPressed.connect(lambda: _commit_current_search(self))
-        self.search_box.editingFinished.connect(lambda: _commit_current_search(self))
+        for field in [self.search_box, *self.language_search_boxes.values()]:
+            field.textChanged.connect(lambda text: _schedule_history_commit(self, text))
+            field.returnPressed.connect(lambda: _commit_current_search(self))
+            field.editingFinished.connect(lambda: _commit_current_search(self))
         self.search_back_button.clicked.connect(lambda: _navigate_history(self, -1))
         self.search_forward_button.clicked.connect(lambda: _navigate_history(self, +1))
 

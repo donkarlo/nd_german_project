@@ -22,8 +22,16 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import org.json.JSONArray
+import org.json.JSONObject
 
 private const val AUTO_SYNC_INTERVAL_MS = 10_000L
+private const val MAX_HISTORY = 100
+
+data class SearchHistoryEntry(val query: String, val language: String? = null) {
+    val label: String get() = if (language == null) query
+        else "${language.replaceFirstChar { it.uppercase() }}: $query"
+}
 
 data class GermanUiState(
     val ready: Boolean = false,
@@ -34,7 +42,8 @@ data class GermanUiState(
     val enabledLanguages: Set<String> = dictionaryLanguages.toSet(),
     val activeLanguage: String? = null,
     val results: List<DictionaryEntry> = emptyList(),
-    val searchHistory: List<String> = emptyList(),
+    val searchHistory: List<SearchHistoryEntry> = emptyList(),
+    val historyPosition: Int = -1,
     val status: String = "Loading dictionary…",
     val error: String? = null,
     val sync: SyncState = SyncState(),
@@ -43,7 +52,10 @@ data class GermanUiState(
     val conjugationError: String? = null,
     val nounQuery: String = "",
     val nounResult: NounResult? = null,
-)
+) {
+    val canGoBack: Boolean get() = historyPosition > 0 || (historyPosition < 0 && searchHistory.isNotEmpty())
+    val canGoForward: Boolean get() = historyPosition >= 0 && historyPosition < searchHistory.lastIndex
+}
 
 class GermanViewModel(private val app: GermanApplication) : ViewModel() {
     private val database = app.database
@@ -58,13 +70,15 @@ class GermanViewModel(private val app: GermanApplication) : ViewModel() {
         GermanUiState(
             sync = syncManager.initialState(),
             enabledLanguages = prefs.getStringSet("languages", dictionaryLanguages.toSet()).orEmpty().toSet(),
-            searchHistory = prefs.getStringSet("history", emptySet()).orEmpty().toList(),
+            searchHistory = loadHistory(),
         )
     )
     val state: StateFlow<GermanUiState> = _state.asStateFlow()
 
     private var searchJob: Job? = null
     private var autoSyncJob: Job? = null
+    private var historyCommitJob: Job? = null
+    private var warmIndexJob: Job? = null
 
     val remoteSyncConfigured: Boolean get() = syncManager.configured()
 
@@ -85,6 +99,7 @@ class GermanViewModel(private val app: GermanApplication) : ViewModel() {
                 }
 
                 refreshDictionaryState(sync = sync)
+                warmSearchIndex()
                 startAutoSync()
             }.onFailure(::showError)
         }
@@ -102,21 +117,37 @@ class GermanViewModel(private val app: GermanApplication) : ViewModel() {
         }
     }
 
+    private fun warmSearchIndex() {
+        if (warmIndexJob?.isActive == true) return
+        warmIndexJob = viewModelScope.launch {
+            runCatching { database.warmSearchIndex() }
+        }
+    }
+
+    private fun currentSearch(state: GermanUiState = _state.value): SearchHistoryEntry {
+        val language = state.activeLanguage
+        val query = (if (language == null) state.query else state.languageQueries[language].orEmpty()).trim()
+        return SearchHistoryEntry(query, language)
+    }
+
     private suspend fun refreshDictionaryState(
         sync: SyncState = _state.value.sync,
         statusOverride: String? = null,
     ) {
         val count = database.count()
-        val language = _state.value.activeLanguage
-        val results = if (language == null) database.searchSelected(_state.value.query, _state.value.enabledLanguages)
-            else database.searchSelected(_state.value.languageQueries[language].orEmpty(), setOf(language).intersect(_state.value.enabledLanguages))
-        _state.update {
-            it.copy(
+        val snapshot = _state.value
+        val request = currentSearch(snapshot)
+        val languages = request.language?.let { setOf(it).intersect(snapshot.enabledLanguages) } ?: snapshot.enabledLanguages
+        val results = database.searchSelected(request.query, languages)
+        _state.update { current ->
+            val sameQuery = currentSearch(current) == request && current.enabledLanguages == snapshot.enabledLanguages
+            current.copy(
                 ready = true,
                 databaseCount = count,
-                results = results,
-                status = statusOverride
-                    ?: if (it.query.isBlank()) "$count dictionary entries" else "${results.size} result(s)",
+                results = if (sameQuery) results else current.results,
+                status = if (sameQuery) statusOverride
+                    ?: if (request.query.isBlank()) "$count dictionary entries" else "${results.size} result(s)"
+                    else current.status,
                 sync = sync,
             )
         }
@@ -134,6 +165,7 @@ class GermanViewModel(private val app: GermanApplication) : ViewModel() {
         return runCatching { syncManager.syncAutomatically() }
             .onSuccess { sync ->
                 refreshDictionaryState(sync = sync)
+                warmSearchIndex()
             }
             .getOrElse { t ->
                 val fallback = syncManager.initialState().copy(
@@ -148,7 +180,8 @@ class GermanViewModel(private val app: GermanApplication) : ViewModel() {
 
     fun setQuery(value: String) {
         _state.update { it.copy(query = value, languageQueries = emptyMap(), activeLanguage = null, error = null) }
-        scheduleSearch(recordHistory = false, debounceMs = 180)
+        scheduleHistoryCommit()
+        scheduleSearch(debounceMs = 180)
     }
 
     fun setLanguageEnabled(language: String, enabled: Boolean) {
@@ -171,49 +204,125 @@ class GermanViewModel(private val app: GermanApplication) : ViewModel() {
                 error = null,
             )
         }
-        scheduleSearch(recordHistory = false, debounceMs = 180)
+        scheduleHistoryCommit()
+        scheduleSearch(debounceMs = 180)
     }
 
-    fun chooseHistory(value: String) {
-        _state.update { it.copy(query = value, activeLanguage = null, languageQueries = emptyMap()) }
-        performSearch(recordHistory = true)
+    private fun loadHistory(): List<SearchHistoryEntry> {
+        val saved = prefs.getString("history_v2", null)
+        if (saved != null) {
+            return runCatching {
+                val json = JSONArray(saved)
+                (0 until json.length()).mapNotNull { i ->
+                    val item = json.getJSONObject(i)
+                    val query = item.optString("query").trim()
+                    val language = item.optString("language").takeIf { it in dictionaryLanguages }
+                    if (query.isBlank()) null else SearchHistoryEntry(query, language)
+                }.takeLast(MAX_HISTORY)
+            }.getOrDefault(emptyList())
+        }
+        // Earlier versions stored an unordered StringSet without search scope.
+        return prefs.getStringSet("history", emptySet()).orEmpty()
+            .filter(String::isNotBlank).map { SearchHistoryEntry(it) }.takeLast(MAX_HISTORY)
     }
 
-    fun performSearch(recordHistory: Boolean = true) = scheduleSearch(recordHistory)
+    private fun persistHistory(history: List<SearchHistoryEntry>) {
+        val json = JSONArray()
+        history.forEach { entry ->
+            json.put(JSONObject().put("query", entry.query).put("language", entry.language.orEmpty()))
+        }
+        prefs.edit().putString("history_v2", json.toString()).apply()
+    }
 
-    private fun scheduleSearch(recordHistory: Boolean, debounceMs: Long = 0) {
+    private fun commitCurrentHistory() {
+        val entry = currentSearch()
+        if (entry.query.isBlank()) return
+        val current = _state.value
+        val position = current.historyPosition
+        val history = current.searchHistory
+        if (history.getOrNull(position) == entry) return
+        val branch = if (position in history.indices) history.take(position + 1) else history
+        val updated = (if (branch.lastOrNull() == entry) branch else branch + entry).takeLast(MAX_HISTORY)
+        persistHistory(updated)
+        _state.update { it.copy(searchHistory = updated, historyPosition = updated.lastIndex) }
+    }
+
+    private fun scheduleHistoryCommit() {
+        historyCommitJob?.cancel()
+        historyCommitJob = viewModelScope.launch {
+            delay(650)
+            commitCurrentHistory()
+        }
+    }
+
+    private fun flushHistory() {
+        if (historyCommitJob?.isActive == true) {
+            historyCommitJob?.cancel()
+            commitCurrentHistory()
+        }
+    }
+
+    fun goBack() {
+        flushHistory()
+        val current = _state.value
+        chooseHistory(if (current.historyPosition < 0) current.searchHistory.lastIndex else current.historyPosition - 1)
+    }
+
+    fun goForward() {
+        flushHistory()
+        val current = _state.value
+        if (current.historyPosition >= 0) chooseHistory(current.historyPosition + 1)
+    }
+
+    fun chooseHistory(position: Int) {
+        val entry = _state.value.searchHistory.getOrNull(position) ?: return
+        historyCommitJob?.cancel()
+        val language = entry.language
+        _state.update { current ->
+            val enabled = if (language == null) current.enabledLanguages else current.enabledLanguages + language
+            current.copy(
+                query = if (language == null) entry.query else "",
+                languageQueries = if (language == null) emptyMap() else mapOf(language to entry.query),
+                activeLanguage = language,
+                enabledLanguages = enabled,
+                historyPosition = position,
+                error = null,
+            )
+        }
+        prefs.edit().putStringSet("languages", _state.value.enabledLanguages).apply()
+        scheduleSearch()
+    }
+
+    fun performSearch(recordHistory: Boolean = true) {
+        if (recordHistory) {
+            historyCommitJob?.cancel()
+            commitCurrentHistory()
+        }
+        scheduleSearch()
+    }
+
+    private fun scheduleSearch(debounceMs: Long = 0) {
         searchJob?.cancel()
         searchJob = viewModelScope.launch {
             if (debounceMs > 0) delay(debounceMs)
             val snapshot = _state.value
-            val language = snapshot.activeLanguage
-            val query = (if (language == null) snapshot.query else snapshot.languageQueries[language].orEmpty()).trim()
-            val languages = if (language == null) snapshot.enabledLanguages else setOf(language).intersect(snapshot.enabledLanguages)
+            val request = currentSearch(snapshot)
+            val languages = request.language?.let { setOf(it).intersect(snapshot.enabledLanguages) } ?: snapshot.enabledLanguages
+            val query = request.query
+            if (query.isNotBlank()) _state.update { it.copy(status = "Searching…") }
             runCatching { database.searchSelected(query, languages) }
                 .onSuccess { results ->
-                    if (recordHistory && query.isNotBlank()) addHistory(query)
                     _state.update {
-                        it.copy(
+                        if (currentSearch(it) != request || it.enabledLanguages != snapshot.enabledLanguages) it
+                        else it.copy(
                             results = results,
-                            status = if (query.isBlank()) {
-                                "${it.databaseCount} dictionary entries"
-                            } else {
-                                "${results.size} result(s)"
-                            },
+                            status = if (query.isBlank()) "${it.databaseCount} dictionary entries" else "${results.size} result(s)",
                             error = null,
                         )
                     }
                 }
                 .onFailure { if (it !is CancellationException) showError(it) }
         }
-    }
-
-    private fun addHistory(query: String) {
-        val updated =
-            (listOf(query) + _state.value.searchHistory.filterNot { it.equals(query, true) })
-                .take(10)
-        prefs.edit().putStringSet("history", LinkedHashSet(updated)).apply()
-        _state.update { it.copy(searchHistory = updated) }
     }
 
     fun saveEntry(index: Int?, raw: String, onDone: (() -> Unit)? = null) {

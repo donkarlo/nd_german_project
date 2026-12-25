@@ -18,6 +18,7 @@ import kotlin.math.max
 class DictionaryDatabase(private val context: Context) {
     private val driver = BundledSQLiteDriver()
     private val mutex = Mutex()
+    private var lexicalIndex: DictionaryLanguages.SearchIndex? = null
     val databaseFile: File = File(context.filesDir, "dictionary.sqlite3")
 
     suspend fun ensureSeeded() = withContext(Dispatchers.IO) {
@@ -32,6 +33,7 @@ class DictionaryDatabase(private val context: Context) {
                         temp.outputStream().use(input::copyTo)
                     }
                     android.system.Os.rename(temp.absolutePath, databaseFile.absolutePath)
+                    lexicalIndex = null
                     if (BuildConfig.PLAY_DISTRIBUTION) {
                         seedState.edit().putInt("version", BuildConfig.VERSION_CODE).apply()
                     }
@@ -211,40 +213,51 @@ class DictionaryDatabase(private val context: Context) {
         }
     }
 
-    /** Rank full lexical meanings before partial matches, across selected languages only. */
+    private fun searchIndex(conn: SQLiteConnection, check: () -> Unit): DictionaryLanguages.SearchIndex {
+        lexicalIndex?.let { return it }
+        val records = mutableListOf<DictionaryLanguages.PreparedEntry>()
+        conn.prepare("SELECT entry_index,raw,headword_norm,lexeme_norm,translation,role FROM entries ORDER BY entry_index").use { stmt ->
+            while (stmt.step()) {
+                check()
+                records += DictionaryLanguages.prepare(stmt.getLong(0).toInt(), stmt.getText(1),
+                    stmt.getText(2), stmt.getText(3), stmt.getText(4), stmt.getText(5))
+            }
+        }
+        check()
+        return DictionaryLanguages.SearchIndex(records).also { lexicalIndex = it }
+    }
+
+    /** Prepare once in the background at launch (and after an actual database replacement). */
+    suspend fun warmSearchIndex() = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            if (lexicalIndex == null) {
+                val context = currentCoroutineContext()
+                open().use { conn -> searchIndex(conn) { context.ensureActive() } }
+            }
+        }
+    }
+
+    /** Scope-aware indexed lexical search, with no raw-entry scan on each keystroke. */
     suspend fun searchSelected(query: String, languages: Set<String>, limit: Int = 20): List<DictionaryEntry> = withContext(Dispatchers.IO) {
         if (languages.isEmpty() || limit <= 0) return@withContext emptyList()
+        val q = DictionaryText.normalize(query)
         mutex.withLock {
-            val q = DictionaryText.normalize(query)
             open().use { conn ->
                 if (q.isBlank()) return@use selectEntries(conn, "SELECT ${columns()} FROM entries ORDER BY entry_index LIMIT ?") {
                     it.bindLong(1, limit.toLong())
                 }
-                val candidate = if ("english" in languages) q.removePrefix("to ") else q
-                // search_norm contains every normalized field; the exact scope is enforced below.
                 val context = currentCoroutineContext()
-                val comparator = compareBy<Pair<DictionaryLanguages.Rank, DictionaryEntry>> { it.first.priority }
-                    .thenBy { if (q.startsWith("to ") && it.second.role == "verb") 0 else 1 }
-                    .thenBy { it.first.length }
-                    .thenBy { it.second.headwordNorm }
-                val top = java.util.PriorityQueue(maxOf(1, limit), comparator.reversed())
-                conn.prepare("SELECT ${columns()} FROM entries WHERE search_norm LIKE ? OR lexeme_norm LIKE ?").use { stmt ->
-                    stmt.bindText(1, "%$candidate%")
-                    stmt.bindText(2, "%$candidate%")
-                    while (stmt.step()) {
-                        context.ensureActive()
-                        val entry = row(stmt)
-                        val rank = DictionaryLanguages.rank(entry, q, languages) ?: continue
-                        val match = rank to entry
-                        if (top.size < limit) top.add(match)
-                        else if (comparator.compare(match, top.peek()) < 0) {
-                            top.poll()
-                            top.add(match)
-                        }
-                    }
+                val ids = searchIndex(conn) { context.ensureActive() }
+                    .search(q, languages, limit) { context.ensureActive() }
+                if (ids.isEmpty()) {
+                    if ("german" in languages && q.length >= 3) fuzzyGermanCandidates(conn, q, limit) else emptyList()
+                } else {
+                    val placeholders = ids.joinToString(",") { "?" }
+                    val entries = selectEntries(conn, "SELECT ${columns()} FROM entries WHERE entry_index IN ($placeholders)") { stmt ->
+                        ids.forEachIndexed { i, id -> stmt.bindLong(i + 1, id.toLong()) }
+                    }.associateBy { it.index }
+                    ids.mapNotNull(entries::get)
                 }
-                val ranked = top.sortedWith(comparator).map { it.second }
-                if (ranked.isEmpty() && "german" in languages && q.length >= 3) fuzzyGermanCandidates(conn, q, limit) else ranked
             }
         }
     }
@@ -326,6 +339,7 @@ class DictionaryDatabase(private val context: Context) {
                     insertEntry(conn, next, p)
                     insertFts(conn, next, p)
                 }
+                lexicalIndex = null
                 p.toEntry(next)
             }
         }
@@ -354,6 +368,7 @@ class DictionaryDatabase(private val context: Context) {
                         insertFts(conn, index, p)
                     }
                 }
+                lexicalIndex = null
                 p.toEntry(index)
             }
         }
@@ -377,6 +392,7 @@ class DictionaryDatabase(private val context: Context) {
                     }
                     rebuildFts(conn)
                 }
+                lexicalIndex = null
             }
         }
     }
@@ -403,6 +419,7 @@ class DictionaryDatabase(private val context: Context) {
                 temp.copyTo(databaseFile, overwrite = true)
                 temp.delete()
             }
+            lexicalIndex = null
         }
     }
 

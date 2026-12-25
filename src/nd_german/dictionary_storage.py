@@ -240,12 +240,70 @@ def _rebuild_fts(connection: sqlite3.Connection) -> None:
     )
 
 
-def _load_entries_from_sqlite() -> list:
+def _entry_from_row(row):
+    """Use canonical SQLite fields: no repeated normalization or RAM-heavy trigrams."""
+    raw, first_line, headword, role, translation, headword_norm, translation_norm, search_norm = row
+    return dictionary_core.DictionaryEntry(
+        raw, first_line, headword, role, translation,
+        headword_norm, translation_norm, search_norm, frozenset(),
+    )
+
+
+_ENTRY_COLUMNS = "raw,first_line,headword,role,translation,headword_norm,translation_norm,search_norm"
+
+
+def _database_signature():
+    _, path = _require_paths()
+    def signature(file):
+        try:
+            st = file.stat()
+            return st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns
+        except FileNotFoundError:
+            return None
+    return str(path), signature(path), signature(Path(str(path) + "-wal"))
+
+
+def _load_entry_snapshot():
+    ids, entries = [], []
     with _connection() as connection:
-        rows = connection.execute(
-            "SELECT raw FROM entries ORDER BY entry_index"
-        ).fetchall()
-    return [dictionary_core.parse_entry(str(raw)) for (raw,) in rows]
+        for row in connection.execute(
+            f"SELECT entry_index,{_ENTRY_COLUMNS} FROM entries ORDER BY entry_index"
+        ):
+            ids.append(int(row[0]))
+            entries.append(_entry_from_row(row[1:]))
+    return ids, entries
+
+
+def _set_row_ids(index, ids):
+    index._sqlite_entry_ids = tuple(ids)
+    index._sqlite_positions = {row_id: position for position, row_id in enumerate(ids)}
+
+
+def sqlite_row_id(index, position: int) -> int:
+    """UI links use list positions; SQLite IDs can have gaps after imports."""
+    ids = getattr(index, "_sqlite_entry_ids", None)
+    if ids is None or not 0 <= position < len(ids):
+        raise IndexError("Dictionary entry position is stale. Please search again.")
+    return ids[position]
+
+
+def _assert_current_row(connection, row_id, expected):
+    row = connection.execute("SELECT raw FROM entries WHERE entry_index=?", (row_id,)).fetchone()
+    if row is None or str(row[0]).strip() != expected.raw.strip():
+        raise ValueError("This entry changed in SQLite. Search again before editing or deleting it.")
+
+
+def _refresh_live_index(index):
+    """Refresh a lightweight UI snapshot only after the authoritative file changes."""
+    before = _database_signature()
+    if getattr(index, "_sqlite_signature", None) == before and hasattr(index, "_sqlite_entry_ids"):
+        return before
+    ids, entries = _load_entry_snapshot()
+    index.__init__(entries)
+    _set_row_ids(index, ids)
+    after = _database_signature()
+    index._sqlite_signature = after if before == after else None
+    return index._sqlite_signature
 
 
 def _import_text_database(source_path: Path) -> None:
@@ -376,7 +434,13 @@ def _duplicate_exists(
 
 def sqlite_from_file(cls, _path):
     ensure_primary_database()
-    return cls(_load_entries_from_sqlite())
+    before = _database_signature()
+    ids, entries = _load_entry_snapshot()
+    index = cls(entries)
+    _set_row_ids(index, ids)
+    after = _database_signature()
+    index._sqlite_signature = after if before == after else None
+    return index
 
 
 def sqlite_add(self, _database_path, raw_entry: str):
@@ -384,6 +448,7 @@ def sqlite_add(self, _database_path, raw_entry: str):
     entry = dictionary_core.parse_entry(DictionaryQuality().normalize(raw_entry)[0])
 
     with _LOCK:
+        _refresh_live_index(self)
         with _connection(write=True) as connection:
             global _FTS5
             _FTS5 = _create_schema(connection)
@@ -403,9 +468,11 @@ def sqlite_add(self, _database_path, raw_entry: str):
 
         # Append incrementally: rebuilding the entire trigram index here costs
         # O(N) per insertion and freezes the UI during large import sessions.
-        # The new row index is exactly the previous number of entries.
+        # The in-memory position is independent of the actual SQLite row ID.
         new_index = len(self.entries)
         self.entries.append(entry)
+        _set_row_ids(self, (*self._sqlite_entry_ids, index))
+        self._sqlite_signature = None
         self._duplicate_keys.add(entry.duplicate_key)
         for trigram in entry.trigrams:
             self._trigram_map.setdefault(trigram, set()).add(new_index)
@@ -415,45 +482,32 @@ def sqlite_add(self, _database_path, raw_entry: str):
 
 def sqlite_replace(self, _database_path, entry_index: int, raw_entry: str):
     ensure_primary_database()
-    if not 0 <= entry_index < len(self.entries):
-        raise IndexError("Dictionary entry no longer exists.")
-
+    row_id = sqlite_row_id(self, entry_index)
+    expected = self.entries[entry_index]
     replacement = dictionary_core.parse_entry(DictionaryQuality().normalize(raw_entry)[0])
 
     with _LOCK:
         with _connection(write=True) as connection:
             global _FTS5
             _FTS5 = _create_schema(connection)
-            if _duplicate_exists(
-                connection,
-                replacement,
-                exclude_index=entry_index,
-            ):
-                raise dictionary_core.DuplicateEntryError(
-                    replacement.headword,
-                    replacement.role,
-                )
-
             connection.execute("BEGIN IMMEDIATE")
             try:
-                _replace_entry_row(connection, entry_index, replacement)
+                _assert_current_row(connection, row_id, expected)
+                if _duplicate_exists(connection, replacement, exclude_index=row_id):
+                    raise dictionary_core.DuplicateEntryError(replacement.headword, replacement.role)
+                _replace_entry_row(connection, row_id, replacement)
                 connection.commit()
             except Exception:
                 connection.rollback()
                 raise
-
-        updated = list(self.entries)
-        updated[entry_index] = replacement
-        self.__init__(updated)
-
+        self.replace_cached_entry(entry_index, replacement)
+        self._sqlite_signature = None
     return replacement
 
 
 def sqlite_delete(self, _database_path, entry_index: int):
     ensure_primary_database()
-    if not 0 <= entry_index < len(self.entries):
-        raise IndexError("Dictionary entry no longer exists.")
-
+    row_id = sqlite_row_id(self, entry_index)
     removed = self.entries[entry_index]
 
     with _LOCK:
@@ -462,27 +516,18 @@ def sqlite_delete(self, _database_path, entry_index: int):
             _FTS5 = _create_schema(connection)
             connection.execute("BEGIN IMMEDIATE")
             try:
-                connection.execute(
-                    "DELETE FROM entries WHERE entry_index = ?",
-                    (entry_index,),
-                )
-                # The UI uses the position in self.entries as the edit/delete id.
-                # Keep SQLite indices contiguous so both representations stay aligned.
+                _assert_current_row(connection, row_id, removed)
+                connection.execute("DELETE FROM entries WHERE entry_index = ?", (row_id,))
+                # Keep the existing renumbering behavior, but use actual SQLite IDs.
                 rows = connection.execute(
-                    """
-                    SELECT entry_index
-                    FROM entries
-                    WHERE entry_index > ?
-                    ORDER BY entry_index
-                    """,
-                    (entry_index,),
+                    "SELECT entry_index FROM entries WHERE entry_index > ? ORDER BY entry_index",
+                    (row_id,),
                 ).fetchall()
                 for (old_index,) in rows:
                     connection.execute(
                         "UPDATE entries SET entry_index = ? WHERE entry_index = ?",
                         (int(old_index) - 1, int(old_index)),
                     )
-
                 _rebuild_fts(connection)
                 connection.commit()
             except Exception:
@@ -491,8 +536,10 @@ def sqlite_delete(self, _database_path, entry_index: int):
 
         updated = list(self.entries)
         del updated[entry_index]
+        ids = [i - 1 if i > row_id else i for i in self._sqlite_entry_ids if i != row_id]
         self.__init__(updated)
-
+        _set_row_ids(self, ids)
+        self._sqlite_signature = None
     return removed
 
 
@@ -664,39 +711,13 @@ def _rank_entry(
 def _sync_live_candidate_entries(dictionary_index, indices: list[int]) -> dict[int, object]:
     if not indices:
         return {}
-
-    unique_indices = list(dict.fromkeys(int(index) for index in indices))
-    placeholders = ",".join("?" for _ in unique_indices)
-
-    with _connection() as connection:
-        count_row = connection.execute("SELECT COUNT(*) FROM entries").fetchone()
-        database_count = int(count_row[0]) if count_row is not None else 0
-        rows = connection.execute(
-            f"SELECT entry_index, raw FROM entries WHERE entry_index IN ({placeholders})",
-            tuple(unique_indices),
-        ).fetchall()
-
-    # Android/Dropbox can replace the live SQLite file while the desktop app is
-    # open. If the number of rows changed, rebuild the in-memory index once.
-    if database_count != len(dictionary_index.entries):
-        refreshed = _load_entries_from_sqlite()
-        dictionary_index.__init__(refreshed)
-        return {
-            index: dictionary_index.entries[index]
-            for index in unique_indices
-            if 0 <= index < len(dictionary_index.entries)
-        }
-
-    live: dict[int, object] = {}
-    for raw_index, raw_value in rows:
-        index = int(raw_index)
-        entry = dictionary_core.parse_entry(str(raw_value))
-        if 0 <= index < len(dictionary_index.entries):
-            # Keep edit/delete IDs aligned with the authoritative SQLite row.
-            dictionary_index.entries[index] = entry
-        live[index] = entry
-
-    return live
+    _refresh_live_index(dictionary_index)
+    positions = dictionary_index._sqlite_positions
+    return {
+        row_id: dictionary_index.entries[positions[row_id]]
+        for row_id in dict.fromkeys(int(i) for i in indices)
+        if row_id in positions
+    }
 
 
 def _candidate_indices(normalized_query: str, candidate_limit: int) -> list[int]:

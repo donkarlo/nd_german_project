@@ -54,6 +54,7 @@ object DictionaryText {
     private val ipa = Regex("\\s*\\[[^]]*]")
     private val paren = Regex("\\s*\\([^)]*\\)")
     private val spaces = Regex("\\s+")
+    private val nonWord = Regex("[^\\p{L}\\p{N}_\\u0600-\\u06ff]+")
     private val roleSplitter = Regex(
         "\\s+(?=(?:nicht trennbar|trennbar|untrennbar|transitiv|intransitiv|reflexiv|regelmäßig|unregelmäßig|stark|schwach|adjektiv|adverb|pronom|konjunktion|präposition|substantiv|verb)\\b)",
         RegexOption.IGNORE_CASE,
@@ -78,7 +79,7 @@ object DictionaryText {
             .replace("ü", "u")
         value = Normalizer.normalize(value, Normalizer.Form.NFKD)
             .filterNot { Character.getType(it) == Character.NON_SPACING_MARK.toInt() }
-        value = value.replace(Regex("[^\\p{L}\\p{N}_\\u0600-\\u06ff]+"), " ")
+        value = value.replace(nonWord, " ")
         return spaces.replace(value, " ").trim()
     }
 

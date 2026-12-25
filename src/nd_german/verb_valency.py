@@ -958,7 +958,7 @@ def install(application, base, sqlite_backend, *, sqlite_path: Path, text_path: 
         def add(self, database_path, raw_entry: str):
             result = original_add(self, database_path, raw_entry)
             index = len(self.entries) - 1
-            canonical = _sync_one(sqlite_path, text_path, index)
+            canonical = _sync_one(sqlite_path, text_path, sqlite_backend.sqlite_row_id(self, index))
             if canonical:
                 parsed = dictionary_core.parse_entry(canonical)
                 self.replace_cached_entry(index, parsed)
@@ -970,7 +970,7 @@ def install(application, base, sqlite_backend, *, sqlite_path: Path, text_path: 
             result = original_replace(self, database_path, entry_index, raw_entry)
             if old is not None:
                 _delete_key(sqlite_path, old.role, old.headword_norm)
-            canonical = _sync_one(sqlite_path, text_path, entry_index)
+            canonical = _sync_one(sqlite_path, text_path, sqlite_backend.sqlite_row_id(self, entry_index))
             if canonical:
                 parsed = dictionary_core.parse_entry(canonical)
                 self.replace_cached_entry(entry_index, parsed)
