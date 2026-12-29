@@ -543,7 +543,7 @@ private fun DictionaryCard(
             MeaningBox("Grammatical role", entry.role, plain = true)
             val details = entry.detailLines().mapNotNull { DictionaryLanguages.visibleDetail(it, enabledLanguages) }
                 .filterNot { it.substringBefore(':').trim().equals("Grammatical role", ignoreCase = true) }
-            val (grammar, rest) = details.partition { it.substringBefore(':').trim().lowercase(Locale.ROOT) in DictionaryLanguages.grammarLabels }
+            val (grammar, rest) = DictionaryLanguages.detailGroups(details)
             grammar.forEach { line -> MeaningBox(line.substringBefore(':'), line.substringAfter(':').trim(), grammar = true) }
             rest.forEach { line ->
                 if (':' in line) MeaningBox(line.substringBefore(':'), line.substringAfter(':').trim(), example = line.startsWith("ex:", ignoreCase = true), plain = true)

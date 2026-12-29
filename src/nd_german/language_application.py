@@ -162,12 +162,10 @@ def render_results(self, entries) -> None:
             f"<div class='meta-line'>{_field_label('Grammatical role')} "
             f"{html.escape(role)}</div>"
         )
-        from dictionary_languages import visible_detail
-        grammar_labels = {"plural", "genitiv", "rektion", "komparativ", "superlativ"}
+        from dictionary_languages import detail_groups, visible_detail
         detail_rows = [visible_detail(line, enabled) for line in entry.raw.splitlines()[1:]
                        if not enrichment.EXPLICIT_MEANING_RE.match(line.strip())]
-        grammar = [line for line in detail_rows if line.partition(":")[0].strip().casefold() in grammar_labels]
-        rest = [line for line in detail_rows if line and line not in grammar]
+        grammar, rest = detail_groups(detail_rows)
         details = "".join(
             "<div style='background:#ebf3ff; padding:6px; margin:4px 0'>" + _detail_line(line) + "</div>"
             for line in grammar

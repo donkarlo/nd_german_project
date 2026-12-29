@@ -1,5 +1,5 @@
 from dictionary_core import parse_entry
-from dictionary_languages import rank, visible_detail
+from dictionary_languages import rank, visible_detail, result_sort_key, detail_groups
 
 def make(word, en, fa, pe):
     return parse_entry(f"{word} (Verb): {en}\nEnglish: {en}\nPersian: {fa}\nPenglish: {pe}\nBedeutung: Etwas sehen.")
@@ -52,8 +52,7 @@ def test_index_matches_exhaustive_rank_in_every_scope():
             for i, entry in enumerate(entries):
                 match = rank(entry, query, languages)
                 if match is not None:
-                    expected.append((*match[:1], 0 if query.startswith("to ") and entry.role == "verb" else 1,
-                                     match[1], entry.headword_norm, i))
+                    expected.append((*result_sort_key(entry, match, query, languages), i))
             expected.sort()
             assert index.search(query, languages, 20) == [item[-1] for item in expected[:20]], (query, languages)
 
@@ -118,3 +117,22 @@ def test_sparse_sqlite_ids_never_edit_wrong_entry(tmp_path, monkeypatch):
     with sqlite3.connect(database) as connection:
         assert connection.execute("SELECT entry_index,headword FROM entries ORDER BY entry_index").fetchall() == [(0, "hallo"), (8, "sehen")]
     assert storage.sqlite_row_id(index, 1) == 8
+
+def test_bare_verb_and_whole_word_before_similar():
+    from dictionary_languages import LanguageSearchIndex
+    entries = [parse_entry("das Leben: life"), make("lebendig", "alive", "", ""),
+               make("erleben", "experience", "", ""),
+               parse_entry("am Leben bleiben: survive"),
+               make("leben", "live", "زندگی کردن", "zendegi kardan")]
+    search = LanguageSearchIndex(entries)
+    assert search.search("leben", {"german"}, 5) == [4, 0, 3, 1, 2]
+    assert search.search("das leben", {"german"}, 1) == [0]
+
+
+def test_numbered_rektions_are_one_ordered_group():
+    lines = ["Rektion 3 [Thema]: über etwas [Akk.]", "Verwendung: schreiben",
+             "Rektion: etwas [Akk.]", "Bedeutung: Text verfassen",
+             "Rektion 2: an jemanden [Akk.]"]
+    grammar, rest = detail_groups(lines)
+    assert grammar == [lines[2], lines[4], lines[0]]
+    assert rest == [lines[1], lines[3]]

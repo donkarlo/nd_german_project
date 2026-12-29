@@ -42,17 +42,51 @@ def _rank_prepared(entry, query, languages, data):
             if not q or not value:
                 continue
             if value == q: priority = 0
-            elif value.startswith(q): priority = 2
-            elif (" " + q + " ") in (" " + value + " "): priority = 3
+            elif (" " + q + " ") in (" " + value + " "): priority = 1
+            elif value.startswith(q): priority = 3
             elif q in value: priority = 4
             else: continue
             scores.append((priority, len(value)))
         if lang == "german" and q in data[lang][2]:
-            scores.append((1, len(normalize_text(entry.lexeme_norm))))
+            scores.append((2, len(normalize_text(entry.lexeme_norm))))
         definition = data[lang][1]
         if q and definition and q in definition:
             scores.append((5, len(definition)))
     return min(scores, default=None)
+
+def result_sort_key(entry, score, query, languages):
+    # A bare German headword precedes an article-stripped lemma, e.g.
+    # leben before das Leben. All exact matches still precede similar words.
+    exact_head = 2
+    if "german" in languages and score[0] == 0:
+        if entry.headword_norm == query:
+            exact_head = 0
+        elif entry.lexeme_norm == query:
+            exact_head = 1
+    return (score[0], exact_head,
+            0 if query.startswith("to ") and entry.role == "verb" else 1,
+            score[1], entry.headword_norm)
+
+
+_REKTION_LABEL = re.compile(r"rektion(?:\s+(\d+))?(?:\s*\[[^\]]+\])?", re.I)
+
+
+def detail_groups(lines):
+    grammar, rektions, rest = [], [], []
+    for line in lines:
+        if not line:
+            continue
+        label = line.partition(":")[0].strip().casefold()
+        match = _REKTION_LABEL.fullmatch(label)
+        if match:
+            rektions.append((int(match.group(1) or 1), line))
+        elif label in {"plural", "genitiv", "komparativ", "superlativ"}:
+            grammar.append(line)
+        else:
+            rest.append(line)
+    grammar.extend(line for _, line in sorted(rektions, key=lambda item: item[0]))
+    return grammar, rest
+
 
 def visible_detail(line, languages):
     label = line.partition(":")[0].strip().casefold()
@@ -82,6 +116,7 @@ class LanguageSearchIndex:
         self.data = []
         self.haystacks = []
         self.prefixes = {lang: [] for lang in LANGUAGES}
+        self.tokens = {lang: {} for lang in LANGUAGES}
         for i, entry in enumerate(self.entries):
             data = fields(entry.raw, entry.headword, entry.lexeme_norm, entry.translation)
             self.data.append(data)
@@ -94,6 +129,8 @@ class LanguageSearchIndex:
                     values += [v[3:] for v in values if v.startswith("to ")]
                 haystack[lang] = "\0".join((*values, data[lang][1]))
                 self.prefixes[lang].extend((v, i) for v in set(values) if v)
+                for token in {token for value in values for token in value.split()}:
+                    self.tokens[lang].setdefault(token, set()).add(i)
             self.haystacks.append(haystack)
         for terms in self.prefixes.values():
             terms.sort()
@@ -114,22 +151,21 @@ class LanguageSearchIndex:
                     lo = bisect_left(terms, (q, -1))
                     hi = bisect_left(terms, (q + chr(0x10FFFF), -1))
                     direct.update(i for _, i in terms[lo:hi])
+                    direct.update(self.tokens[lang].get(q, ()))
 
         found = []
         def consider(i):
             entry = self.entries[i]
             score = _rank_prepared(entry, query, languages, self.data[i])
             if score is not None:
-                found.append((score[0], 0 if query.startswith("to ") and entry.role == "verb" else 1,
-                              score[1], entry.headword_norm, i))
+                found.append((*result_sort_key(entry, score, query, languages), i))
         for i in direct:
             if stopped():
                 return []
             consider(i)
-        # Exact, word-family and prefix ranks always outrank all other results.
-        # If enough exist, the index is sufficient; otherwise search the compact
-        # projections exhaustively, preserving every relevant substring match.
-        if sum(item[0] <= 2 for item in found) < limit:
+        # The token and prefix indexes cover all strong single-word results.
+        # Multiword queries can occur inside a longer phrase, so scan those too.
+        if " " in query or sum(item[0] <= 3 for item in found) < limit:
             for i, haystack in enumerate(self.haystacks):
                 if stopped():
                     return []

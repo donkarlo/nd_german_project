@@ -355,19 +355,9 @@ class GermanViewModel(private val app: GermanApplication) : ViewModel() {
                 if (targetIndex == null) database.add(raw) else database.replace(targetIndex, raw)
 
                 val sync = syncManager.markLocalChangeAndPushIfPossible()
-                val count = database.count()
-                val results = database.search(_state.value.query)
-                Triple(sync, count, results)
-            }.onSuccess { (sync, count, results) ->
-                _state.update {
-                    it.copy(
-                        busy = false,
-                        sync = sync,
-                        databaseCount = count,
-                        results = results,
-                        status = "$count dictionary entries",
-                    )
-                }
+                refreshDictionaryState(sync)
+            }.onSuccess {
+                _state.update { it.copy(busy = false) }
                 onDone?.invoke()
             }.onFailure { t ->
                 _state.update { it.copy(busy = false, sync = syncManager.initialState()) }
@@ -410,19 +400,9 @@ class GermanViewModel(private val app: GermanApplication) : ViewModel() {
                 } else {
                     syncManager.syncAutomatically()
                 }
-                val count = database.count()
-                val results = database.search(_state.value.query)
-                Triple(sync, count, results)
-            }.onSuccess { (sync, count, results) ->
-                _state.update {
-                    it.copy(
-                        busy = false,
-                        sync = sync,
-                        databaseCount = count,
-                        results = results,
-                        status = "Deleted · $count entries",
-                    )
-                }
+                refreshDictionaryState(sync)
+            }.onSuccess {
+                _state.update { it.copy(busy = false) }
                 onDone?.invoke()
             }.onFailure { t ->
                 _state.update { it.copy(busy = false, sync = syncManager.initialState()) }
@@ -462,18 +442,7 @@ class GermanViewModel(private val app: GermanApplication) : ViewModel() {
 
             runCatching {
                 val sync = syncManager.pull(discardLocalChanges)
-                val count = database.count()
-                val results = database.search(_state.value.query)
-                Triple(sync, count, results)
-            }.onSuccess { (sync, count, results) ->
-                _state.update {
-                    it.copy(
-                        sync = sync,
-                        databaseCount = count,
-                        results = results,
-                        status = "$count dictionary entries",
-                    )
-                }
+                refreshDictionaryState(sync)
             }.onFailure { t ->
                 _state.update { it.copy(sync = it.sync.copy(busy = false)) }
                 showError(t)

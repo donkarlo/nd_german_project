@@ -67,20 +67,29 @@ object DictionaryLanguages {
             for (value in entry.values[language].orEmpty()) {
                 when {
                     value == q -> offer(0, value.length)
-                    value.startsWith(q) -> offer(2, value.length)
-                    " $q " in " $value " -> offer(3, value.length)
+                    " $q " in " $value " -> offer(1, value.length)
+                    value.startsWith(q) -> offer(3, value.length)
                     q in value -> offer(4, value.length)
                 }
             }
             if (language == "german") {
-                if (q in entry.family) offer(1, entry.lexemeNorm.length)
+                if (q in entry.family) offer(2, entry.lexemeNorm.length)
                 if (q in entry.definition) offer(5, entry.definition.length)
             }
         }
         return best
     }
 
-    /** Prefix index plus complete, lexical-only substring fallback.
+    fun exactHeadPriority(entry: PreparedEntry, rank: Rank, query: String, languages: Set<String>): Int {
+        if ("german" !in languages || rank.priority != 0) return 2
+        return when (query) {
+            entry.headwordNorm -> 0
+            entry.lexemeNorm -> 1
+            else -> 2
+        }
+    }
+
+    /** Prefix and whole-token index plus complete, lexical-only substring fallback.
      * The exact ranking is shared with the existing multilingual search.
      */
     class SearchIndex(private val entries: List<PreparedEntry>) {
@@ -94,6 +103,17 @@ object DictionaryLanguages {
                     values.filter(String::isNotBlank).distinct().forEach { add(Term(it, pos)) }
                 }
             }.sortedWith(compareBy<Term> { it.text }.thenBy { it.position })
+        }
+
+        private val tokens = dictionaryLanguages.associateWith { lang ->
+            buildMap<String, MutableSet<Int>> {
+                this@SearchIndex.entries.forEachIndexed { pos, entry ->
+                    val values = entry.values[lang].orEmpty() +
+                        if (lang == "german") entry.family else emptyList()
+                    values.flatMap { it.split(' ') }.filter(String::isNotBlank).distinct()
+                        .forEach { getOrPut(it) { mutableSetOf() }.add(pos) }
+                }
+            }
         }
 
         private fun lowerBound(terms: List<Term>, query: String): Int {
@@ -120,9 +140,11 @@ object DictionaryLanguages {
                         check()
                         direct.add(terms[position++].position)
                     }
+                    direct.addAll(tokens[language]?.get(q).orEmpty())
                 }
             }
             val comparator = compareBy<Match> { it.rank.priority }
+                .thenBy { exactHeadPriority(entries[it.position], it.rank, query, languages) }
                 .thenBy { if (query.startsWith("to ") && entries[it.position].role == "verb") 0 else 1 }
                 .thenBy { it.rank.length }
                 .thenBy { entries[it.position].headwordNorm }
@@ -131,7 +153,7 @@ object DictionaryLanguages {
             var directCount = 0
             fun offer(position: Int) {
                 val rank = rank(entries[position], query, languages) ?: return
-                if (rank.priority <= 2) directCount++
+                if (rank.priority <= 3) directCount++
                 val match = Match(rank, position)
                 if (best.size < limit) best.add(match)
                 else if (comparator.compare(match, best.peek()) < 0) {
@@ -140,7 +162,7 @@ object DictionaryLanguages {
                 }
             }
             direct.forEach { check(); offer(it) }
-            if (directCount < limit) {
+            if (' ' in query || directCount < limit) {
                 entries.forEachIndexed { pos, entry ->
                     check()
                     if (pos !in direct && languages.any { lang ->
@@ -154,7 +176,26 @@ object DictionaryLanguages {
     }
 
     private val germanLabels = setOf("bedeutung", "definition", "german", "synonyme", "antonyme", "verwendung", "gebrauch", "kollokation", "wortfamilie")
-    val grammarLabels = setOf("plural", "genitiv", "rektion", "komparativ", "superlativ")
+    private val grammarLabels = setOf("plural", "genitiv", "komparativ", "superlativ")
+    private val rektionLabel = Regex("""rektion(?:\s+(\d+))?(?:\s*\[[^\]]+\])?""", RegexOption.IGNORE_CASE)
+
+    fun detailGroups(lines: List<String>): Pair<List<String>, List<String>> {
+        val grammar = mutableListOf<String>()
+        val rektions = mutableListOf<Pair<Int, String>>()
+        val rest = mutableListOf<String>()
+        for (line in lines) {
+            if (line.isBlank()) continue
+            val label = line.substringBefore(':').trim().lowercase(java.util.Locale.ROOT)
+            val match = rektionLabel.matchEntire(label)
+            when {
+                match != null -> rektions.add((match.groupValues[1].toIntOrNull() ?: 1) to line)
+                label in grammarLabels -> grammar.add(line)
+                else -> rest.add(line)
+            }
+        }
+        grammar.addAll(rektions.sortedBy { it.first }.map { it.second })
+        return grammar to rest
+    }
     fun visibleDetail(line: String, languages: Set<String>): String? {
         val label = line.substringBefore(':').trim().lowercase(java.util.Locale.ROOT)
         if (label in germanLabels && "german" !in languages) return null
