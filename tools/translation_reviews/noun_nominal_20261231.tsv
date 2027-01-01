@@ -1,0 +1,335 @@
+entry_index	headword	old_sha256	target_role	persian	penglish	english
+69	die Herangehensweise	735a99b4da37041223967558fb2057c3807d72b3c0385419f99f6d5f1ec3eb6c	noun	رویکرد; روش مواجهه	roykard; ravesh-e movajehe	
+265	die Lesung	badd0ac71a85de290233038740b37821cc45ef55efc32a35a6a1f80c0b845473	noun	قرائت; کتاب‌خوانی عمومی	gheraat; ketabkhani-ye omumi	
+268	das Lesen	4c3f429ee9fd409bdf3a0f585061791a6728750b1e404b0a8ce96e72e6cdccff	noun	مطالعه; خوانش	motalee; khanesh	
+283	das Eingreifen	4ab738952dc62b402dd1fdb2c37830a969f5cedc9d563b3463ee7acbc6e8a6bf	noun	مداخله; دخالت	modakhele; dekhalat	
+296	die Ordnung	7a8b2e4f43d6fa3def6a915f96e55f85a6190e13aee64b681d174adc5edfc605	noun	نظم; ترتیب; سامان	nazm; tartib; saman	
+362	das ist mir wichtig	6082e64f99e482b52b45e169e403d17b4b8c205ed34ea1d1904d15295e96fd0d	phrase	برای من مهم است	baraye man mohem ast	
+369	das Nickerchen	cde7a6c7e6b2919e3e87f7c1190cebc1ba113dd74d66b723fb4efb6c91a47881	noun	چرت; خواب کوتاه	chort; khab-e kutah	
+540	die Verwechslung	5d5fc43b065ac3009159d28e2259b6275a447bcd755e4f96f80d6398a3f5df30	noun	اشتباه در تشخیص; جابه‌جایی اشتباهی	eshtebah dar tashkhis; jabejai-ye eshtebahi	
+558	die Normalität	f65a4aa3a9d88bbf7e3550561469a667390e2783b88d68cc33d18dd1331af608	noun	وضعیت عادی; حالت طبیعی	vaziyat-e adi; halat-e tabii	
+589	die Absage	dd1df34831d22f2c4410d5b9bf9b04112fe3aba7b08dc878851560e47791ea3b	noun	لغو; رد; امتناع	laghv; rad; emtena	
+942	eine Neigung zu etwas entwickeln	56ec440d81ddac8c751a07883cb1c339c06a50be0e1e7def7f4be198fb72ad25	phrase	به چیزی گرایش پیدا کردن; به چیزی علاقه‌مند شدن	be chizi gerayesh peyda kardan; be chizi alaghemand shodan	
+1054	eine Beschwerde einreichen	cbbf289a106996df12c969dbfaecf7285c71456755e86c438f44865d410bfa70	phrase	شکایت رسمی ثبت کردن; شکایت ارائه دادن	shekayat-e rasmi sabt kardan; shekayat erae dadan	
+1086	die Umarmung	87320b64c69b7f4638509c4300f7f01fc760454b59754e52db8f5be0b8c38a73	noun	آغوش; درآغوش‌گیری	aghush; dar-aghush-giri	
+1136	das Wichtigste ist, die Hoffnung zu behalten	9943651867ad994fe5943c9cc204edb65f3f54beedced34e4c3508d5d90c70e2	phrase	مهم‌ترین چیز حفظ امید است	mohemtarin chiz hefz-e omid ast	
+1186	die Ohnmacht	e5daa80cb8283fee190b122bd6c4446b6505317cdccf3b290948e1bdb1d17a71	noun	غش; بیهوشی; ناتوانی	ghash; bihushi; natavani	
+1251	das Korpus	807f37de46445449fc0f14f8714f15bc979623967933e31fe1b662135b11d923	noun	پیکره زبانی; مجموعه متون; بدنه ساز	peykar-e zabani; majmue-ye motun; badane-ye saz	
+1255	die Unerwünschtheit	7d8360f0f0422b1dcec3569da986a60f48e2b81276460945d77b7a90b0eaca14	noun	نامطلوبی; ناخوشایندی	namatlubi; nakhoshayandi	
+1279	die Nutzlosigkeit	3f0227c98b90c92d2f0eca4cc84cc0b8dbd60f0dcf52ad07ccb47e1c5533ab84	noun	بی‌فایدگی; بیهودگی	bifaydegi; bihudegi	
+1350	das Warten	21e9e9d210af7a93816de5052a1695de4b18762abcf9c8095b46012bebf9db67	noun	انتظار	entezar	
+1416	die Rücksicht	2f0cff320da68dae8b4a19d95cdb91715282b2f97ad1e1ca14f490399b935132	noun	ملاحظه; مراعات; توجه	molaheze; moraat; tavajoh	
+1436	das Paddel	245be536f511243f16f5514a932ebaead17d439d58bdb05f61897f89b2f8db40	noun	پارو	paru	paddle
+1523	das Gehäuse	a86a5afaf69e3b213145c4062b05182e6d01aea84ff5c168e8d619c7a64aca34	noun	محفظه; بدنه; پوسته	mahfaze; badane; puste	
+1595	das Schreiben	19cb80e76481c67dacbc49ae1059655ec5958e67a0691ae8694caa5c7f621c6a	noun	نگارش; نوشتار; نامه	negaresh; neveshtar; name	writing; letter
+1600	das Referat	ca1416090fa7ff09fa13e54dec360125a1da20c894c42df6c89bdb82f15e9e30	noun	ارائه; گزارش; سخنرانی	erae; gozaresh; sokhanrani	
+1605	die Lösung	daa453266b0e13eddeeeca938d26baeece8307ac7646bbb906eb843096301d3e	noun	راه‌حل; پاسخ; محلول	rah-hal; pasokh; mahlul	
+1688	die Straße überqueren	ba65b5681ac376fd8409d157b25e6e8e7296d4dbc79ff2971cd8c27df82efd84	phrase	از خیابان عبور کردن	az khiaban obur kardan	
+1805	das Vergessene	e017484bbce6b37a5cd7594b4a14c60399cf56a805b30932c4be696f231169ab	noun	امر فراموش‌شده; فراموش‌شده‌ها	amr-e faramush-shode; faramush-shodeha	
+1836	der Fall sein	56f206c0c8770df0ca02e9f1a8df58fc4e202c3e2ba6b17c541edd80bb0756b5	phrase	صدق کردن; چنین بودن	sedgh kardan; chenin budan	
+1878	ein Ziel erreichen	5b045e6a57fdb64f2489e11148adddb86c440f6b67d0f8a728417dfda18a1fa9	phrase	به هدفی رسیدن	be hadafi residan	
+1963	die Schrift	eba5530e6e2e3ea1252999a8e5fdada9ee1cdd09d0f9d019a35a8f4d2dbb1098	noun	خط; نوشتار; قلم (فونت)	khat; neveshtar; ghalam (font)	writing; script; font
+1966	der Korrektor	a7fafc1ed30f86f729aca1059ae12485890cee38da55671d784361a411d12e8a	noun	مصحح; تصحیح‌کننده	mosahheh; tashih-konande	
+2004	das Tischdecken	265c3c9a6f77de2ca24d96164c8155845d977b806ed306a92c92abe7206b8c83	noun	میزآرایی; چیدمان میز غذا	mizarai; chideman-e miz-e ghaza	
+2022	der Griff	de078601af58d3df7c0ee1d597a76747c8e0181783d5f194ec5bad5940dce5a2	noun	دستگیره; دسته; گیرش	dastgire; daste; giresh	
+2077	das gescnhehen	3f7aecc8b49d3a0529c34c5a2708476e6396436df1b1d544cb0c1fb0720ed808	noun	رخداد; رویداد	rokhdad; ruydad	
+2180	das Artensterben	2d0c0359f8bfcd51d3d0d620c803d76d9ef769b99be72c5d07eeee9dc06e8d9e	noun	انقراض گونه‌ها; نابودی تنوع گونه‌ای	engheraz-e guneha; nabudi-ye tanavo-e gune-i	
+2181	das Aussterben	91af1f291ac3d1489ce8e4440d7245c9689eec22405fad491d6c16bed0f4c0f2	noun	انقراض; نابودی یک گونه	engheraz; nabudi-ye yek gune	
+2329	die Rückmeldung	1bee378faf105ca58b5ea56988ed9904c2f234c4533d8f9bec5f14f71c293930	noun	بازخورد; پاسخ	bazkhord; pasokh	
+2331	die Ergebnisse geben	c63332a8f5708a97677c60fe9f3ea3fa3ef3fd1c909a0fe058dc34f0e7db4a39	phrase	نتایج را ارائه دادن	natayej ra erae dadan	
+2470	die Reinigungsarbeit	e8d2dc3f12e51a3085b43f4418b15430029797dfee7e8de3f4f2eb58907a62e0	noun	کار نظافت; پاک‌سازی	kar-e nezafat; paksazi	
+2525	die Jahre vergehen	302930ae797a4487c34b5fecf2b190e57d3a42f1429a2f0088806166378136db	phrase	سال‌ها می‌گذرند	salha mi-gozarand	the years pass
+2527	die Öffentlichkeit	6bc9f54df7e6d7ed23a759c7226aaa4d2392816b1046bb0fafcc54d3e7188438	noun	عموم مردم; عرصه عمومی; علن	omum-e mardom; arse-ye omumi; alan	
+2641	eine Frage stellen	6543f1b65b12071dad9dcd060de113bae081b31e3e37d7b5bf5f899048cc499e	phrase	سؤالی مطرح کردن; سؤالی پرسیدن	soali matrah kardan; soali porsidan	
+2702	die Uhr	6215b0fbcdd6b065a3c57633923d8335a68f2c9fdf028c6be9a88cde19adc9e8	noun	ساعت; ساعت مچی	saat; saat-e mochi	
+2714	der Schnupfen,	7bb3e50e54b1fb1830178359b839f2913908a00ecccae760747e956c85efed60	noun	آبریزش بینی; زکام	abrizesh-e bini; zokam	runny nose; common cold
+2740	die Reinigung	616a06b203320e010b6643635166d8a9f63b8cc0d624bb8dc5d0210bc31318a2	noun	نظافت; پاک‌سازی	nezafat; paksazi	
+2886	das Geschehen	1ac971cde6047c4952df0b551c18c217a696cb9ac9924cb342750e491d302d47	noun	رویداد; رخداد; جریان وقایع	ruydad; rokhdad; jaryan-e vaghaye	
+2939	eine Linie ziehen	2be6427398b763a94ec0fd3addb389839bc709ac1ba62656fd08dde543b75d20	phrase	خط کشیدن	khat keshidan	
+2954	die Überlegung	36da02871973ec61057cabd39f9fa993681583bd223a312f61c40f9b95dd46f7	noun	تأمل; سنجش; اندیشه	taamol; sanjesh; andishe	
+3037	die Aufgabe	723c1e4bbdde722c1f77bd31a4910382921c62657893ddadc00947d013b835a7	noun	وظیفه; تمرین; تکلیف; ترک; تحویل مرسوله	vazife; tamrin; taklif; tark; tahvil-e marsule	
+3220	die Anweisung	93d7fe846316a01ed476f04d4825898811f2aedfa7141e7a845aa55fe807766d	noun	دستورالعمل; دستور; بخشنامه	dasturalamal; dastur; bakhshname	
+3271	die Unterstützung	d1031898110617ec90adc3ea36d813afc457d3ee38a3d1e5b6c0072c5f8c52ea	noun	پشتیبانی; کمک; حمایت	poshtibani; komak; hemayat	
+3276	die Abwägung	01355628a0aa38fee0204ab31c0e04194ce11952c2432016061c7f7bf39db56d	noun	سنجش; ارزیابی گزینه‌ها; بررسی جوانب	sanjesh; arzyabi-ye gozineha; barrasi-ye javaneb	
+3310	die Erfassung	f1223b9f6c36340c539b55bd6aa7911d280d1bfac8444d93e759e05fb545c3ff	noun	ثبت; گردآوری; شناسایی; ضبط	sabt; gardavari; shenasai; zabt	
+3481	der Fang	9d5bafa582114af48c5972a6ef04c6a7c736dee5f9eb6fa45666301fd31c955d	noun	صید; شکار; به‌دام‌اندازی	seyd; shekar; be-dam-andazi	
+3502	die Zweckmäßigkeit	f14656390cb937ed39948c4c38a01b0f9e08cfc9c4ccb0c3f3da81765b9ed68d	noun	کارایی; مصلحت; تناسب با هدف	karai; maslahat; tanasob ba hadaf	
+3506	das hat was	2f8791998c59fc8e2293393d9ce8a954a25632710aec626d25fc9f3711ae927d	phrase	جذابیت خاصی دارد; چیز خاصی دارد	jazabiyat-e khasi darad; chiz-e khasi darad	
+3507	die Ergänzung	4a34dcb4fd07ad7e7ba8c4be2e80aef17338f478a566693893ad87323f168537	noun	افزوده; مکمل; تکمیل	afzude; mokammel; takmil	
+3572	die Aufmerksamkeit einer Person wird auf etwas gelenkt	b40345a4a67e6e0ec192ba6f8c8c0c2ce6cc2e0ddf11f2f3244eb0fe5d99724d	phrase	توجه شخص به چیزی جلب می‌شود	tavajoh-e shakhs be chizi jalb mi-shavad	
+3654	die Transitivität	a59e7c0b3d5365aaf42bf12b905877a0a6cd5b8d6e50ad6a05d0648ddc01badb	noun	گذرایی فعل; تعدی دستوری	gozarai-ye fel; taaddi-ye dasturi	
+3672	der Bissen	8b752c87e988d15c5820f3204ef12108d470b604cb0078300f0f5325f59956bd	noun	لقمه; خوراک مختصر	laghme; khorak-e mokhtasar	
+3730	die Behebung	6d4348b26d4bd89bb92f8b4a061bcea7b0e02add64c0e9c57588bb5bd1ca49c4	noun	رفع عیب; اصلاح; برطرف‌سازی	raf-e eyb; eslah; bartarf-sazi	
+3745	der Gewinn	c2785891525a6dfede00e7d9e9eea0dea4a0b62102276d3ac426848bfa55e89c	noun	سود; منفعت; عایدی	sud; manfaat; ayedi	
+3795	der Schub	2309cf0fb6addd9d67b573dc70e87b95a80163786c4f9331809a3a6d4897427c	noun	فشار; نیروی رانش; جهش	feshar; niruye ranesh; jahesh	
+3863	der Beitritt	d607df42df42d69f7ef8b03a0875b2365ec57d8165463ee82e65405bfaac43a2	noun	الحاق; عضویت; ورود	elhaq; ozviyat; vorud	
+3866	der Abwasch	64fef8289bbfc680f954368b5299c6b78169d7ffbea2735b0fa47daac181bf39	noun	ظرف‌شویی; ظروف کثیف	zarfshui; zoruf-e kasif	
+3909	die Gestaltung	5f125f1653f41e765aad952da94d70a79756b1ed6af2fc70facb2cfcea987e0b	noun	طراحی; شکل‌دهی; سامان‌دهی	tarrahi; shekldahi; samandahi	
+3930	die Gewinnung	92d0a11c55ab5f09285aa138a358a6013f75aeb64b21cfbf1366b60216c01242	noun	استخراج; استحصال; کسب	estekhraj; estehsal; kasb	
+3932	der Abfall	897fd1cd1248a0053106be5edf4add31eb089feb8e87716735365cd8c15e7a6f	noun	پسماند; زباله; کاهش; روی‌گردانی	pasmand; zabale; kahesh; ruygardani	
+4029	der Aufenthalt	95d037d4682882c52e91bc2136943184cdc014f8765dc24373092dc81d4e0062	noun	اقامت; محل اقامت	eghamat; mahal-e eghamat	
+4057	die Vollständigkeit	e4553a74e8d9af390c8aaeb88173ea81cac874ddd96b29e26534d4c2621d4856	noun	جامعیت; تمامیت; کمال	jamiiyat; tamamiyat; kamal	
+4070	die Zeitverschwendung	901f0e1deadc6d6846e1cd8ee534c46380a358b8aa5c5d4996f3c19473cdfc57	noun	اتلاف وقت; هدررفت وقت	etlaf-e vaght; hadarraft-e vaght	
+4239	eine Datei speichern	c5c7627336878bad2b9a78016cbf0aa0916540d8cefbe749e9610e9e548b7c3c	phrase	یک فایل ذخیره کردن	yek file zakhire kardan	
+4288	wesen	438db587d34f981c539ca977c9ee59a84b2cb3be2f28745194b5a68be925e946	verb	وجود داشتن; حاضر بودن	vojud dashtan; hazer budan	
+4421	die Einbindung	a8457cbcd9070cf74370b23449cbcd7aa03adfed4142e35a44da98cfe9381fea	noun	ادغام; مشارکت; یکپارچه‌سازی	edgham; mosharekat; yekparchesazi	
+4427	der Lebenswille	22b42428693a7b8c256d7ac289c9ee06df41efb6abb5067d822d64558d94d495	noun	میل به زندگی; اراده حیات	meyl be zendegi; erade-ye hayat	
+4478	die Verhandlung	9dac8a7c5e426c28708b7ac73a78268c09affcaf1c9b3d4e5540ec243a3aedf1	noun	مذاکره; گفت‌وگو برای توافق	mozakere; goftogu baraye tavafogh	
+4487	die Ablenkung	22de41c246b316232bfc3c4e6f1f5178c4988f3fce4b2da233ff11965e98bd7b	noun	حواس‌پرتی; انحراف توجه	havasparti; enheraf-e tavajoh	
+4521	das Zusammensein	910b0dcf2a00fc4b2ec864999fd65fefe4ee47da8560cd959e0a94cb4cdba899	noun	همنشینی; همراهی; زندگی مشترک	hamneshini; hamrahi; zendegi-ye moshtarak	
+4773	die Schau	8da62748d7938828aa9498c6cba2313cb29cf5d8babfcb2d68dba53a22765712	noun	نمایشگاه; نمایش; اجرا	namayeshgah; namayesh; ejra	
+4866	der Schluss	540e4c32bfdb90d2f977565e7c28b4f3b422f9a0335ca69ef96d21b15f64d632	noun	پایان; خاتمه; نتیجه‌گیری	payan; khateme; natijegiri	
+4912	der Lauf	b9b8d954987bb951275516fe20bc789b5de5092cdf73fe32b8a15c949176c705	noun	دو; مسابقه دو; سیر; جریان	do; mosabeghe-ye do; seyr; jaryan	
+4942	die Sprache	389114f6f4dd30e9e9eeb9cb27df13ca4f92281b336871e7c8b5e988e0660a7c	noun	زبان; گفتار; توانایی گفتار	zaban; goftar; tavanai-ye goftar	
+5019	das Abendessen	a51881f5f518da8bd962647ab786f7d1e6c6c572da391ede0e908b670d30d076	noun	شام; وعده شام	sham; vade-ye sham	
+5027	der Wunsch	375078701d434fff6d242e5f884216c0c324396f07e77a0d311723e7d9ea2437	noun	آرزو; خواسته; درخواست	arezu; khaste; darkhast	
+5116	der Gang	b9f037ee828c0f9ea790e7f2ea15ff45dbf9278cf7ce24a71128ae4c309914de	noun	گام; شیوه راه‌پیمایی; راهرو; دنده	gam; shive-ye rahpeimai; rahro; dande	
+5129	die Übernahme	be4fafa7a8f93d3a366d0bbbf9cbb9ec43bdfbf71dbb4c3cb754af605a07ca15	noun	تصاحب; پذیرش مسئولیت; تملک	tasahob; paziresh-e masuliyat; tamallok	
+5174	die Presse	bcfd32915056a7cb4607f3ef9744a36572e9b8b068bbb348a713418425df529f	noun	مطبوعات; پرس; دستگاه فشار	matbuat; pers; dastgah-e feshar	
+5181	die Party	fa9b6de2b48be8fe2d45ab62dac34f8c002d375567447620d76b3e5ed7a09e2f	noun	مهمانی; جشن	mehmani; jashn	
+5214	der Verlust	723f1c5a24636d2f875ecc2a1872f9cd22a0ba2563ad628aaed8329f602713d0	noun	زیان; فقدان; هدررفت	ziyan; foghdan; hadarraft	
+5239	der Hals	835ad7ff4eddef53383ad4548d971f6063c50168d142b6d15f35e2d9ac9262eb	noun	گردن; گلو	gardan; galu	
+5245	der Dreck	18d28af334081781877dfa30c7722c35c308678641acac8ecc9eec2326e71f97	noun	چرک; آلودگی; کثیفی; چیز بی‌ارزش	cherk; aludegi; kasifi; chiz-e biarzesh	
+5249	die Erhöhung	7865551a066660cc0b81b2d19c46ee7d4b7e340f6be38328dd20ddfe989c5559	noun	افزایش; ارتقا; برآمدگی	afzayesh; ertegha; baramadegi	
+5297	die Show	d2bc9460eca8d8c6648e1d9775fe392723b952ad13b951d273bfa99430cb99e0	noun	نمایش; برنامه نمایشی	namayesh; barname-ye namayeshi	
+5308	die Aufklärung	13e4b13c640e6038b52660853a35e87e3a4759e27e6860ae9787f5816a9f7801	noun	روشنگری; توضیح; روشن‌سازی حقیقت	roshangari; tozih; roshan-sazi-ye haghighat	
+5360	der Start	25f82ce36227f80db78090e0a643e76f4b593137bb42660021d2cc628ca0ba93	noun	آغاز; شروع; برخاست هواپیما	aghaz; shoru; barkhast-e havapeyma	
+5377	die Beeilung	3e4ae1c72e2c6e7c4f3611f813bf7843389c713b4b4cc171e5477f8b7f79d292	noun	شتاب; عجله	shetab; ajale	
+5486	die Truppe	49c6cfb8b096eded42751851767a32a6e0408ec475ef7c8518d06021f0d57459	noun	گروه; دسته; واحد نظامی	goruh; daste; vahed-e nezami	
+5504	die Auflösung	444d8d9140e0608975e3e75413bff5f3bbe13b8010b4d220540455d81e9f032e	noun	انحلال; تفکیک; وضوح تصویر	enhelal; tafkik; vozuh-e tasvir	
+5505	der Abbau	3300ee38f2199232feb6eccb805a394ec6839500a4f3a0ec6e01dc6e604d7eff	noun	برچینی; تخریب; استخراج معدنی; کاهش	barchini; takhrib; estekhraj-e madani; kahesh	
+5716	die Überzeugung	0c6efd4792c61f58bb2bc4a4839aadfe8e1075984dd63dc07a58779533056fef	noun	اعتقاد; باور; اقناع	eteghad; bavar; eghna	
+5823	der Einstieg	9e1814f7c520076cb84cccbbb57cbf47ca05d15881669f97b2ff10befd0dfd8c	noun	آغاز; ورود; ورودی	aghaz; vorud; vorudi	
+5831	das Gremium	84945c38891ce516739f77a3ba2db6486d3266d207caab0c0945ca52a96669ff	noun	هیئت; کمیته; نهاد مشورتی	heyat; komite; nahad-e moshaverati	
+5953	die Globalisierung	97eb057fb03bd4e0e706ee220cd7e061708ce8d8d2782f085b89bcc416166105	noun	جهانی‌سازی; یکپارچگی جهانی	jahani-sazi; yekparchegi-ye jahani	
+5981	die Mademoiselle	0eb3bfe6cbe54f62d9c6d3d57974ebd8edd9a4f9f5c699d11dff8bfe016a84d1	noun	دوشیزه; خانم جوان	dushize; khanom-e javan	
+5982	die Veränderung	a17609167436fa122a5c64b526c9ea9323b4b3855dfbdae107f092f3f6c0b380	noun	تغییر; دگرگونی	taghir; degarguni	
+6041	der Beifall	29539b0ce00c80274637b921da1a5df9bbe87717cd9e32df7411110897baa14c	noun	تشویق; کف‌زنی	tashvigh; kafzani	
+6066	der Report	39a1365c07e663eb15ef7d37e307faff2a89df499cff1664cd15cccb25e64668	noun	گزارش	gozaresh	
+6205	der Anblick	21f13c18c2cfe10348748a52ef5a3ab424bc8655b87d235ea86ca278bf77fcf0	noun	منظره; دیدار; چشم‌انداز	manzare; didar; cheshmandaz	
+6302	die Berücksichtigung	8e71f1f1aa2d61abeb1e857ea6795452ead826fb977e816a25c35654d4b8052c	noun	ملاحظه; لحاظ; مراعات	molaheze; lehaz; moraat	
+6312	der Köter	fd2044cc0957dde2c3fa7a55469769fae38beb3d91bd499d92a537ad65de9715	noun	سگ پست‌نژاد; سگ ولگرد	sag-e past-nezhad; sag-e velgard	
+6337	die Anerkennung	fad1bebe610d02d2fcfdc8ed65d55880ba352dba909f0969ecd9a965be1daec1	noun	قدردانی; به‌رسمیت‌شناسی; پذیرش	ghadrdani; be-rasmiyat-shenasi; paziresh	
+6342	der Schuß	050c996e0fbfa41b5907727aa979889c6475ccad9e5bc7665ca9234c3e7ad39f	noun	شلیک; تیراندازی; پرتاب	shelik; tirandazi; partab	
+6348	die Meldung	19c4b07f36dba1243c70701988c3ec05aee43005fd69597b8d613a2ca068b8a4	noun	پیام; گزارش; اعلام	payam; gozaresh; elam	
+6544	die Berufung	950b78c1e7092448bc1517761b48d598cbd69af82590cc5bc057ee9fae10bdda	noun	رسالت; پیشه; انتصاب; درخواست تجدیدنظر	resalat; pishe; entesab; darkhast-e tajdidnazar	
+6550	der Einbruch	e8f768163e8c245287cf25d9ac0cd416155e65a466ff5db86b0f4a5f97e8afda	noun	سرقت با ورود غیرمجاز; ورود اجباری; ریزش	serghat ba vorud-e gheyr-e mojaz; vorud-e ejbari; rizesh	
+6570	die Revision	0de17dfbe66cc2c992fdb8c2391a1dc035d84e88b0909aa5e1870e4d48910acf	noun	بازبینی; تجدیدنظر; اصلاح	bazbini; tajdidnazar; eslah	
+6578	die Frisur	00bdd27fc38073c84b1a27b82d8db7409a85f4c0d50f84f08af20e571bf7cf55	noun	مدل مو; آرایش مو	model-e mu; arayesh-e mu	
+6685	der Spaziergang	b0e2a060fe26bdc96ed266f0ea5f1a68e45a46fd9ea966733fda1aa82ceb4344	noun	پیاده‌روی; گردش پیاده	piyaderavi; gardesh-e piyade	
+6818	die Kälte	1e785c7dc7bc728b0817c73894baaa3bfbcb937786de1552177e3eee52d618d5	noun	سرما; سردی	sarma; sardi	
+6859	die Beendigung	8b376a19a7ac029da6d2acfe505ebb6a6a468df6ab9f6af425f8928b23d5caa8	noun	خاتمه; پایان; اتمام	khateme; payan; etmam	
+6871	der Knall	951a835121cc836c8437f19c804d64c430cba90fdb55ca9df62ab26224fcdd93	noun	صدای انفجار; صدای ترکیدگی	seda-ye enfejar; seda-ye tarkidegi	
+6881	die Realisierung	05d2441cc6ca4b2857b224f24b4883b9db71786bda9c217c4b9e6073806fbc86	noun	اجرا; تحقق; عملی‌سازی	ejra; tahaghogh; amali-sazi	
+6913	die Locke	cc63fab8650cb5776af72f31b1d31a0b5a101b2a7c38ad3ba462b8c4357682a4	noun	حلقه مو; موی فر	halghe-ye mu; mu-ye fer	curl; lock of hair
+6961	die Sehnsucht	623f437818118845252861d25d6dd2c5d98dcdcca8e0951a4d99c2c6d24783d2	noun	اشتیاق; حسرت; دلتنگی	eshtiyagh; hasrat; deltangi	
+7012	die Einnahme	e81860f3f4b0192e750e15ee5f1a4e13ad4ae882ffcd886f7c32198fa0a54a91	noun	درآمد; مصرف دارو; تصرف	daramad; masraf-e daru; tasarrof	income; intake; capture
+7027	die Bestellung	477b167161db1f3bf84980fa8d6471c2c85772f0088274ae58abf9bfb7c05b1a	noun	سفارش; درخواست; انتصاب	sefaresh; darkhast; entesab	
+7088	der Zwerg	ba6ea58cff1d2832838e55dc2671baea239aced2e0715b04becc17993567b8c5	noun	کوتوله; آدمکِ کوتاه‌قد	kutule; adamak-e kutahghad	
+7144	der Knoten	5134ea41b9b707693a1a5396a078865255a6a852de4436be9620a9f6cecde03e	noun	گره; بند; گره‌گاه	gereh; band; gerehgah	
+7272	der Schreck	14ca4de4316079c943f2864ce4127d7b5232cae849751e66e9ce101452fcba51	noun	ترس; هراس; وحشت	tars; haras; vahshat	
+7313	der Durchbruch	65a7d117e70abd9847892c4808d5a713de04e07ef5c529fa5a082556ddb2b0c6	noun	پیشرفت چشمگیر; رخنه; گشایش	pishraft-e cheshmgir; rokhne; goshayesh	
+7322	die Erfüllung	cd441af93ea277e2f301099bbf9ce18825bc792c6eb523ff86b9d00f59c99d98	noun	تحقق; برآورده‌سازی; تکمیل	tahaghogh; baravarde-sazi; takmil	
+7342	das Kleingeld	c2c48eb637fdc551818ea2a7ffc9b332a8fc9531a47c5e8038f52f42655380e1	noun	پول خرد; سکه	pul-e khord; sekke	
+7463	die Anordnung	5d86eb3085136889b478685a3a7696e3e9b09c033fe6c624e4f928fe73e9d4f5	noun	دستور; آرایش; چیدمان	dastur; arayesh; chideman	
+7507	der Schal	c4be08d0f956a138fc7257feba25fb216383b39c32585ec2967d69d58a0c8a51	noun	شال; شال‌گردن	shal; shal-gardan	
+7577	der Wurf	4c05ca0495ce7cd25adce83d3c4897bfac5c5427a0975e0fc1a5ea12fb68ce6e	noun	پرتاب; پرتابه	partab; partabe	
+7597	die Heiligkeit	9af0c57030f1d2c55a91063d7e9c051acbe2c0c0c5d48a31936f97a6f40e84d1	noun	تقدس; قداست	taghaddos; ghedasat	
+7939	die Flöte	63ff3f5474f89eaf077585cc424f0dc07fb7417219228fd0a33e95716715f667	noun	فلوت; نی; جام باریک شامپاین	flut; ney; jam-e barik-e shampayn	flute; champagne flute
+7980	der Abflug	de8114441f75af8d47d95bec378ed72810a5e6c1e43817cb28b00b25bfcf23ea	noun	عزیمت; پرواز خروجی; برخاست	azimat; parvaz-e khoruji; barkhast	
+8249	das Fundbüro	41909b65de9f27804a478bb937ebc4f20f3c51a637365d6343bb09488895624c	noun	اداره اشیای گمشده; دفتر اموال پیدا‌شده	edare-ye ashya-ye gomshode; daftar-e amval-e peydashode	
+8252	die Fundstelle	3e61e76f65c420ad39ad7bb4db894c7b92596c384a07dd5b0ddcf78cb36e0e20	noun	محل کشف; محل استناد; نتیجه جست‌وجو	mahal-e kashf; mahal-e estenad; natije-ye jostoju	
+8274	die Geiselnahme	09c87b80f97c8a7dc359a17e01fe2d666e0943cdaf4ab7debd533d42a2fe2b5a	noun	گروگان‌گیری	gerogangiri	
+8300	die Gratwanderung	006579de1d99620032c404ead451a250d203ffc9412cd7e87ff25e1fdb2aa495	noun	پیمایش خط‌الرأس; موقعیت حساس و ظریف	peymayesh-e khattorras; mogheiyat-e hassas va zarif	
+8598	der Radiergummi	531ac79d868771d4107c877e98a33779293776514651fa1b15fb4848aae45c92	noun	پاک‌کن	pak-kon	
+8797	der Stubenarrest	5f8655baebdeb673bf9e1d52b4390e66387079b55b9af9e805bc337200ba945c	noun	حبس خانگی در اتاق; محرومیت از خروج از اتاق	habs-e khanegi dar otagh; mahrumiyat az khoruj az otagh	
+8945	der Zebrastreifen	af5f37a859acde23ad06eac2199a4623821d5e8b1735935469a15f6b2fb99ddc	noun	خط عابر پیاده	khat-e aber-e piyade	
+8985	das Zündholz	05fd44e36dc387c0e4bcfe2371d048ada72f3a2750d6f519974e277299422661	noun	کبریت; چوب کبریت	kebrit; chub-e kebrit	matchstick; match
+9166	der Überrest	90529c8da2a1c79c9f98ac4c6d43b08ec8908acceeb5214f170c1186ab31999c	noun	باقی‌مانده; بقایا	baghimande; baghaya	
+9275	fahndung	1c12656ed6e38f7f776e6ff04810a158bee12beb622b62f977adce5ab165cf44	noun	تعقیب پلیسی; عملیات جست‌وجوی متهم	taaghib-e polisi; amaliyat-e jostoju-ye mottaham	
+9583	eine Taxonomie erstellen	520f862daa843f39a97bcfba2714cc3def2e9a8c7499f5dbd14ffe522864bbaf	phrase	یک نظام رده‌بندی ایجاد کردن; یک رده‌بندی نظام‌مند ساختن	yek nezam-e radebandi ijad kardan; yek radebandi-ye nezammand sakhtan	
+9628	der Schlief	4423ca8bed23df54fa3b04b501247043463bbfc0242e07bd5e3fe0376efaac52	noun	بخش خمیری و نپخته نان یا سیب‌زمینی	bakhsh-e khamiri va napokhte-ye nan ya sibzamini	doughy or undercooked part of bread or potatoes
+10464	das Gewand	eeea14e946902d1bb537a251a6db3d64a0b53887bb5212a1a763d1d8b4b876a8	noun	لباس; جامه; پوشاک	lebas; jame; pushak	
+12000	der Schauer	41cf3a8504f27392c936dcc0a092635032dc76b57ea94d673375a8f489e4f400	noun	رگبار; لرزه; رعشه	ragbar; larze; ra'she	
+12047	die Gefangennahme	5177dcbdf58b620ed78cfaddd9bb5e415b2bc7eb20b3d0660bc16e829a3baf77	noun	دستگیری; اسارت	dastgiri; esarat	
+12193	die Sehkraft	fb0d59b17d1ddb84f0feea492550da114a08f696fd33ad3e4d794b0bba3286d2	noun	قدرت بینایی; حدت بینایی	ghodrat-e binai; heddat-e binai	
+12232	der Absprung	988c75f0c81654f8096e51c9121976699abc4fdcdc969c5c897d2f5f7081c91e	noun	لحظه پرش; جداشدگی از زمین; خروج	lahze-ye paresh; jodashodegi az zamin; khoruj	
+12280	der Schlafplatz	c9d4e12a2839ee8ade23fd4779b62ca435df94fc43f63445cdfda3ff7f9ef7bc	noun	خوابگاه; جای خواب	khabgah; jay-e khab	
+12288	die Tarnvorrichtung	14d7821813915fe4ff2c8d361c69b6d36d6f71007906d6dee2877cef9276cfd4	noun	دستگاه استتار; سامانه نامرئی‌سازی	dastgah-e estetar; samane-ye namarii-sazi	
+12329	der Morgenmantel	64b0d40072556f474fa213adfa750633734babe4748f9e330ed84b225269579d	noun	ردای خانگی; لباس راحتی صبحگاهی	rada-ye khanegi; lebas-e rahati-ye sobhgahi	
+12466	die Abriegelung	f03769c71d30bb44699cbf5a33c60909a0f4d83dbd9ce7c45d1a7b596a5b747f	noun	مسدودسازی; محاصره; انسداد راه‌ها	masdudsazi; mohasere; ensedad-e rahha	
+12617	die Rückzahlung	caaef8afbdca1691d906050758afcc242291f0daab9df10417d3ecc8a0a3aba1	noun	بازپرداخت; استرداد پول	bazpardakht; esterdad-e pul	
+12620	der Fellow	bf165f28bb1dd14ca945a2205b48fa4dba7e3f4a9b681bff8a5b9dddcab91f88	noun	پژوهشگر وابسته; عضو پژوهشی	pajuheshgar-e vabaste; ozv-e pajuheshi	
+12718	der Schliff	e027665fb0e92d8928b33c6fb6d5cb4beb988a49297c9483eb13123dc9d2c9e9	noun	صیقل; سایش; نوع برش; پرداخت نهایی	seighal; sayesh; noe boresh; pardakht-e nahai	
+13264	die Einsatzbesprechung	de02496b89f8d743e348db51d4043cecae04cbed4d2c0a86716b5a57b6056289	noun	جلسه هماهنگی عملیات; جلسه توجیهی مأموریت	jalase-ye hamahangi-ye amaliyat; jalase-ye towjihi-ye maamuriyat	
+13424	der Rauswurf	be76eadfbd3196b7fd4bf3d4881895d78a3a6abdcd6d3b50223f593d89631d65	noun	اخراج; طرد	ekhraj; tard	
+13429	die Versenkung	820ff4add71f1794377606bea0e5b2f2cf83bc148f187d95b0c4a4e182e280a3	noun	غرق‌سازی; فرورفتگی; غوطه‌وری	gharg-sazi; foruraftegi; ghotavari	
+13456	die Telekinese	aa5ad5d28c80340e98e8cef2ed9579c39a1ce8b87ef2825548245ea92293312d	noun	دورجنبانی; جابه‌جایی اشیا با نیروی ذهن	durjonbani; jabejai-ye ashya ba niruye zehn	
+13457	die Mittelmäßigkeit	e7a953f891698a1bbae317b2d89b121885190b972b7d5560f0d18fd408c34391	noun	میان‌مایگی; حد متوسط	mianmayegi; hadd-e motavasset	
+13593	die Penetration	56142fbd8b2b1ba59b8d350c905b7f026dce670376e9afcf41078b707a216949	noun	نفوذ; رسوخ; رخنه	nofoz; rosukh; rokhne	
+13623	der Stummer	a762cdaa7640b994f4d7030bd4b6250e73ba85734da45a299fb15d187b9d2986	noun	فرد فاقد توانایی گفتار	fard-e faghed-e tavanai-ye goftar	
+13684	das Geheimversteck	e3ae427b6b4cb35d89795bfbaa5d358e6d1c8b0b417a9338bd541c96d39712d2	noun	مخفیگاه پنهانی; نهانگاه	mokhfigah-e penhani; nehangah	secret hideout; hiding place
+13727	das Gehabe	6a892b6dd6a18d57b5c14bd27d60d35540486f47e9093fe2263baa606e68acc2	noun	رفتار تصنعی; ادا و اطوار	raftar-e tasannoi; ada va atvar	
+13793	die Edition	ef1cff60c9aa33589c93557c9062aa3481836724e59d9fdda5240575f88a1708	noun	چاپ; ویراست; نسخه	chap; virast; noskhe	
+13827	die Weinprobe	fc59a86ca61894dbb8affd937dfec5c3d23cc6f5e273907fb518fbe91ad71215	noun	آزمون و چشایی شراب; ارزیابی شراب	azmun va cheshai-ye sharab; arzyabi-ye sharab	
+13856	der Anpfiff	31858b05d0e086edf2226fa4a6f118fab4c3a55af09f89b3ecf5281ea78cc42d	noun	سوت آغاز; سوت شروع مسابقه	sut-e aghaz; sut-e shoru-ye mosabeghe	
+13888	die Beweisaufnahme	f73f35d5b7d26865fa04a1d7d8e761f62f8c93f9d7e8fd918841e749e80a42eb	noun	اخذ ادله; رسیدگی به دلایل	akhz-e adelle; residegi be dalayel	taking of evidence
+14018	der Lastenaufzug	0bb8fa7733deabeb2daa5d28981a4685c2df016af47d1433cb2d5aeed38265f3	noun	آسانسور باربری; بالابر بار	asansur-e barbari; balabar-e bar	
+14098	das Gefilde	84bd9c2dc39e133627ceb01d6a2600cb9a0bb4b7aa862332b50e5a079864cdc7	noun	ناحیه; سرزمین; حوزه	nahiye; sarzamin; howze	region; landscape; field
+14198	der Knock	29d45d83ab4c0f7a47a40fb2515e864ea08028326b1798665e2d143af22a5905	noun	ناک (نام مکان در آلمان)	nak (nam-e makan dar alman)	Knock (place name)
+14212	der Maskierter	51bdcd38c6e4ced757e3bab169cf0b9c92916a97922ab53fcde0ee7b2f7042f3	noun	فرد نقاب‌دار; شخص پوشیده‌چهره	fard-e neghabdar; shakhs-e pushide-chehre	masked person
+14216	die Fossa	d42d5bf99d5fb668e58fee0934d875b4b6baf6de64bb1127b4a854faf2e684f1	noun	گودی; حفره	gudi; hofre	
+14284	die Ladehemmung	468d815e2b15d2d4ae52cf563edadc24ab6762538a6e69a510ca301a095669b9	noun	گیرکردگی سازوکار بارگذاری	gir-kardegi-ye sazukar-e bargozari	
+14294	das Hufgetrappel	27c7afeb3358c8500e8696df9a42824680f3d55346723d8987d4c2c4ecad99f7	noun	صدای تق‌تق سم اسب; صدای کوبش سم‌ها	seda-ye tagh-tagh-e som-e asb; seda-ye kubesh-e somha	clatter of hooves
+14634	Das ist mir egal	a02abc4d1485cc1189c29f3f94c224c51513bda5fd8c3f18a7adf79e7d93ed5a	phrase	برایم مهم نیست; برایم فرقی نمی‌کند	barayam mohem nist; barayam farghi nemikonad	
+14664	die Durchquerung	84105a3854405c788e0c6ea6e86140c6ff50bc3cf8e41b454818d6f073394f1d	noun	پیمایش; عبور; گذر	peymayesh; obur; gozar	
+14700	der Paketverlust	beb4cfcf82e6f8ebebe3e7b46b7d475d688ff50c2e252be2e4da8749f0345616	noun	اتلاف بسته; فقدان بسته داده	etlaf-e baste; foghdan-e baste-ye dade	
+14712	die Paketfilterung	977f945186c49106aaa6fff269704378f3add879fa32cd5c459355e89c5dab6d	noun	پالایش بسته‌ها; فیلترگذاری بسته‌ها	palayesh-e basteha; filtergozari-ye basteha	
+14769	der Programmabsturz	b47fd65ddda3e4354c45a1103620d3e7d34533c109aa1384621f1746cc73d21a	noun	خرابی برنامه; توقف ناگهانی برنامه	kharabi-ye barname; tavaghof-e nagahani-ye barname	
+14773	eine Datei erstellen	99e6c48fea7a102dd71522ddc34d3ca44a7453adfe41caddfbf5f2ac3bf63a74	phrase	فایل ایجاد کردن; فایل ساختن	file ijad kardan; file sakhtan	
+14964	die Auferstehung	39fd396682f0d991d775f5f8f26e63467279971ccb7190fbf31a803e19bf143d	noun	رستاخیز; احیای دوباره	rastakhiz; ehya-ye dobare	
+14983	die Befriedigung	c3da570467bfc13079ed9b5782c0028fee725e1da94bf42837d75d3d38190727	noun	رضایت; ارضا; تحقق خواسته	rezayat; erza; tahaghogh-e khaste	
+15029	die Erniedrigung	169ba100eded39eb21bb610f3b15853e23923a4b76de4737bc5315ffeb365090	noun	تحقیر; خوارسازی	tahghir; khvarsazi	
+15053	die Gegenseitigkeit	db80c21745745ad6b8de86cc3131ce00627ceac0d0769e3b447fed4bca69337e	noun	دوسویگی; عمل متقابل	dusuyegi; amal-e motaghabel	
+15061	die Provokation	0164fc8e274e1a8f71b1ae74f44c992930659bc84d91c2868b9f87f865a7fa2e	noun	تحریک; برانگیزش عمدی	tahrik; barangizesh-e amdi	
+15062	die Erwärmung	cac8030a2fcf6fba15fb8f3a633fb2826cddd221ef239ef8e005dbe1b27fc2b3	noun	گرمایش; افزایش دما	garmayesh; afzayesh-e dama	
+15083	die Annäherung	be8961808ba094d534745568c71d9f7ac4733bd703568a73628f669eddcffa98	noun	نزدیکی; تقرب; نزدیکی دوباره	nazdiki; tagharrob; nazdiki-ye dobare	
+15084	die Pünktlichkeit	f9ca0f0b885e60d4bd9e8c1296e5845bc7c5474d37fb06fd7f502abe7ce0a9f8	noun	وقت‌شناسی; سروقتی	vaghtshenasi; sarvaghti	
+15086	die Besichtigung	b60cac70b9c2349393a326d79b7de08e259922a837cdb47ef1ac4d1f5f0e1108	noun	بازدید; معاینه; بررسی	bazdid; moayene; barrasi	
+15090	die Wiedervereinigung	3dda6f9d097cdafa84579332ae93e8cbce1439ee49203388a670ddac437ab2b1	noun	اتحاد مجدد; یکپارچگی دوباره	ettehad-e mojaddad; yekparchegi-ye dobare	
+15101	die Wiederbelebung	0c72c71b83cceb1b9f0a3e30d98e6242210f63bb1174fcffabe1babae3b96dd5	noun	احیا; بازآفرینی حیات	ehya; bazafarini-ye hayat	
+15102	die Schließung	0048f081fe07a4293eaa433b10abd8554a967f4b9920eb8f9b15f4e7f56eccc2	noun	تعطیلی; انسداد; بسته‌شدگی	tatili; ensedad; baste-shodegi	
+15134	die Vaterschaft	7203bb2b51af8f4aca7ba7e42ba0b3c4cdfddbf4a912fd50cc558fa4aa46ad1c	noun	پدری; ابوت	pedari; obovvat	
+15135	die Entbindung	118702ffb255b9ba7b8737248b8f88fd11d3264a4c234406431014cbaf7de74b	noun	زایمان; معافیت از وظیفه	zayeman; moafiyat az vazife	
+15142	die Pensionierung	59ac195843d7ff4ab01765842d355ed5e438a4fd4ed1178fd1a223f125b75fcb	noun	بازنشستگی; بازنشسته‌سازی	bazneshastegi; bazneshaste-sazi	
+15143	die Echtheit	acaaa340dd6bd0620c70dbed2a90a0f3559403a2ff4e5e0679fd81b06e590c68	noun	اصالت; اعتبار	esalat; etebar	
+15167	die Einweisung	8121b1d01a2fb700dd02f693339917136b566c857c892ef1e2205318fc41c55f	noun	آموزش اولیه; پذیرش بیمار; ارجاع به بیمارستان	amuzesh-e avvaliye; paziresh-e bimar; erja be bimarestan	
+15175	die Abholung	369fdb5fea1ef21bc4c6c67434a9df4f412cb735a5df2775abbf2caff762ee2e	noun	دریافت; تحویل‌گیری; جمع‌آوری	daryaft; tahvilgiri; jamavari	
+15176	die Gefährdung	0d15654dc44695c6a5329c10870d7cd85c73a6501a029fa66106182f52525825	noun	به‌خطراندازی; ایجاد خطر	be-khatar-andazi; ijad-e khatar	
+15180	die Ergreifung	600ab3a97055cf5ef3c0687e50711bc0d135273cad8bf209d2303fdeb268c825	noun	دستگیری; تصرف; ضبط	dastgiri; tasarrof; zabt	
+15186	die Einschüchterung	75b01d3f730d454fccb1949cba66a451c4562894259322cb847152be1a1043e8	noun	ارعاب; تهدید	eraab; tahdid	
+15208	die Unterbringung	f81bae871999d95f893f681dd0b65b08e4ffe4c1d04eefd1a247ea43977cbfa6	noun	اسکان; جانمایی	eskan; janemai	
+15210	die Vollendung	0cf731ca85f30234f1c2ea61545fec5c87645aafd5d9c5ba708449ba58d87932	noun	تکمیل; اتمام; تحقق	takmil; etmam; tahaghogh	
+15235	die Paarung	a39ebf5f9a5524c9cec3173d703aa173453e20e27e92493dc95cd3e8dbcbb602	noun	جفت‌گیری; جفت‌سازی	joftgiri; joftsazi	
+15251	die Zurückweisung	523e6b0142bf87e38a10b8542669dd403aa3fd2d08447d1530e7f729ea05e754	noun	رد; طرد	rad; tard	
+15273	die Enthauptung	74644e5bb31755676c3b53d85aec12846289df9fcad41224b64926aa977c28b9	noun	گردن‌زنی	gardanzani	
+15310	die Kreuzigung	207ed388dc2b19d759efde7151d16fa420284041223e52d75377235bc5e53c47	noun	مصلوب‌سازی; تصلیب	maslub-sazi; taslib	
+15327	die Schüchternheit	c670a4f15e2d75c39eff6990a59b027926856396bebdc6786a94b8cea5837836	noun	کمرویی; خجالت	kamrui; khejalat	
+15340	die Verstümmelung	3d0bf7c02071019e85d46a5d8e05764df2a2b8ecfda55bf4907537509c53ec07	noun	مثله‌سازی; نقص عضو; بدشکلی ناشی از آسیب	mosle-sazi; naghs-e ozv; badshekli-ye nashi az asib	
+15367	die Räumung	5860822e3f326651e1a0b271c5adbea1af864a3cc1f8d0eb7877e98ecc00efc4	noun	تخلیه; رفع اشغال	takhliye; raf-e eshghal	
+15394	die Gemütlichkeit	0a7f5037bf583b0dd6b3b800d404e03f4777ea9d2adb9e7e9484316311ec7c9e	noun	دنجی; صمیمیت و راحتی	danji; samimiyat va rahati	
+15583	die Tötung	3228d38b05739b97208da0ac7ea957b0dfb72c0027a2c2deb2710c4f46b5e562	noun	قتل; سلب حیات	ghatl; salb-e hayat	
+15603	die Zuverlässigkeit	89a12a343a85779fa5406ecc692ddfaa9c018c542e5c5f778e8550d2bed6a50a	noun	قابلیت اعتماد; پایایی	ghabeliyat-e etemad; payai	
+15611	die Verbeugung	2c1df72f52323428e24fddf150e93164dc940c0e99db4235d382121f08da1050	noun	تعظیم; ادای احترام	tazim; ada-ye ehteram	
+15635	die Zurschaustellung	4644be28294a2fd45237df772c9e08218bffcd453bb78dc3e16e3bf2208cd09b	noun	نمایش; به‌نمایش‌گذاری	namayesh; be-namayesh-gozari	
+15641	die Überbrückung	8524431c389ec6f8e9e88bb2d93fc6d836fec7e7b502fce9df599f7a7b0ec36f	noun	پل‌زنی; راه‌حل موقت; جبران فاصله	polzani; rah-hal-e movaghat; jobran-e fasele	
+15652	die Fütterung	192b5ed24c55f0e1c01fac7c29b7e32e08d9d92b3504a045a9a289c0bd91ff7e	noun	غذادهی به حیوان; خوراک‌دهی	ghazadahi be heyvan; khorakdahi	
+15658	die Umkehrung	87ad5a7a49405fab32c13fc12cfe8dc6309570f1e8c2db4232533051663abc0d	noun	وارونه‌سازی; معکوس‌سازی	varune-sazi; makus-sazi	
+15662	die Lagerung	661415c678d58fccb18a7b37b6824127927eb188899bbc9b3754c6eed9136dce	noun	انبارداری; نحوه قرارگیری; ذخیره‌سازی	anbardari; nahve-ye gharargiri; zakhire-sazi	
+15679	die Unsichtbarkeit	4e9eddc2efd71d05163be399cc5531a290748f3f82b7ef8531cb64512d23c301	noun	نامرئیّت; ناپیدایی	namariiyat; napeydayi	
+15689	die Selbstgefälligkeit	2d210848d37eb0f028233cdce452ec2862d352b562df23acac5457c6354a485d	noun	خودپسندی; خودشیفتگی	khodpasandi; khodshiftegi	
+15695	die Zweisamkeit	989706417da406f734d075c2f5ce09bd6afa4fcdd65bf30bb98bf782616f1991	noun	خلوت دونفره; صمیمیت زوج	khalvat-e donefare; samimiyat-e zoj	
+15696	die Körperhaltung	95a3d31bc2b6a84fa472ba43c2e33f5a96ee331444c6372c9acd602cd674372d	noun	حالت بدن; طرز قرارگیری بدن	halat-e badan; tarz-e gharargiri-ye badan	
+15697	die Lenkung	1f48c44d7db85923a5f8c272d15fe752d2297c5a2dedda7dd2107e03c23810de	noun	هدایت; فرمان‌دهی	hedayat; farmandahi	
+15698	die Verriegelung	bcbbebc88bc70c4f620f592aceb6a9da27422497484d4235a7c897121f84f453	noun	قفل; قفل‌بندی; ضامن	ghofl; ghoflbandi; zamen	
+15699	die Unkenntlichkeit	36c16df219623f82175f78934cae5391a5aa36670c608b19bad813163e756e32	noun	تشخیص‌ناپذیری; ناشناختگی	tashkhis-napaziri; nashenakhtegi	
+15710	die Abtrennung	9ced4691375ffb718e0fede75a03ed95c2f369ad9854fbb018587ef50eea760f	noun	جداسازی; تفکیک	jodasazi; tafkik	
+15723	die Verfärbung	1c3df35e591af4f1a74a48cf836d0cbf14adeb375dade8c84c0161c4fd31ad43	noun	تغییر رنگ; بدرنگی	taghir-e rang; badrangi	
+15725	die Untätigkeit	4afc80b1f52308227c12b6b84beb5d988fa137a1b7a20751be5c32e508cb5f27	noun	بی‌عملی; انفعال	biamali; enfeal	
+15732	die Kastration	e573834eb5808e94f8d0e94698ef4090aaa40755bccc6baf2a3dc946413b8c9a	noun	اخته‌سازی; عقیم‌سازی جراحی	akhte-sazi; aghimsazi-ye jarrahi	
+15739	die Eliminierung	453e50f57d45704efcb8bde6021fc5aead1fd966e5e517bf41832aaf9be87934	noun	حذف; نابودی	hazf; nabudi	
+15898	das Denken	b2d0a9268ee2a82ef1968e0b578b657126ea1b5767afeef34b8c221ab64eedbf	noun	تفکر; اندیشه	tafakkor; andishe	
+15901	die zeitliche Abfolge	3df3f68d1545c188f3605afa0f0bfb4a3e69a69f847141e1a3e17b821a7419f9	noun	توالی زمانی; توالی رویدادها	tavali-ye zamani; tavali-ye ruydadha	
+15916	das Gate	34b9c70f3e5f8e4b3a5faba302d470033a820504283abe95d7d2ad926b7ae642	noun	گیت پرواز; دروازه ورود به هواپیما	git-e parvaz; darvaze-ye vorud be havapeyma	
+15917	der Flugsteig	e059ddcf6788f2441c7080fdf7edfae445566ac560af8e488426bcf872df7320	noun	گیت پرواز; محل ورود به هواپیما	git-e parvaz; mahal-e vorud be havapeyma	
+15919	das Shopping	24bc4354a4025400c2d1d3da64fd2819081128e734a76805482e2f22a4429a57	noun	خرید; خرید تفریحی	kharid; kharid-e tafrihi	
+15938	der Campingplatz	2c3487501f08fc4fcc8143e0e4ce2fa9a2e3ae2228367f76d63da1871fdb1160	noun	محل کمپینگ; اردوگاه چادری	mahal-e kemping; urdugah-e chadori	
+15995	die Platzkarte	84a4a31e7895f73d79e93bd56bddbbaf95e5dadb8e850c3de2dd202bab8f0a3b	noun	بلیت رزرو صندلی; کارت جایگاه رزروشده	belit-e rezerv-e sandali; kart-e jaygah-e rezerv-shode	
+16014	ein Thema behandeln	6f8dcc9433efaaf3936c7589f02ee4cfdfe4c743c3e168996bc08a49ad0063b4	phrase	به موضوعی پرداختن; موضوعی را بررسی کردن	be mozui pardakhtan; mozui ra barrasi kardan	
+16030	die Digitalisierung	a6778fa3500f5a2a0b41695523c9b2f3841ca99cd0f787dc5784293d75e38eef	noun	دیجیتالی‌سازی; رقومی‌سازی	digitali-sazi; roghumi-sazi	
+16039	die Unterscheidung	c16c53998351dd83b3992e431e7915ae845d8dfebee9febbb915ab5d06de81ea	noun	تمایز; تفکیک; تفاوت‌گذاری	tamayoz; tafkik; tafavot-gozari	
+16051	die Reduktion	9592c3246666c6eb74d2a938094f235c9bc3fe4e5003e200f6dfc4fe67497633	noun	کاهش; تقلیل	kahesh; taghlil	
+16067	die Anschaffung	16e997a31387eac34fa645d64d6b7a89ab1f1940b0bcc996a37a773284e9afc1	noun	خرید; تهیه; تدارک	kharid; tahiye; tadarok	
+16069	die Einordnung	54a02a582f90bce99a7bcf139c6eeb19772f2df29f8ddc8f6b3fa2ca798881dc	noun	طبقه‌بندی; دسته‌بندی; بافت‌دهی	tabaghebandi; dastebandi; baftdahi	
+16077	die Eskalation	1b2c0aa9cb68e7984a1cb4bf0f0ffa158fd23010b45ff29098c6321d9d6df4f3	noun	تشدید; افزایش تنش	tashdid; afzayesh-e tanesh	
+16080	die Senkung	a2716a532153738a3a5d700c53aa330692959139f55d6bba97b1b0225cb026b9	noun	کاهش; افت; تنزل	kahesh; oft; tanazzol	
+16081	die Sperrung	f1269b67a005d3855409c4ae2628ee0178fad2f4ced93fc0e3bfddd831b64700	noun	مسدودسازی; انسداد; تعلیق	masdudsazi; ensedad; taligh	
+16088	die Erzeugung	4e353cf9454deabe9f4eef2e026bf4dc61e63bb3cc536d5673cd2cfb321bee1e	noun	تولید; ایجاد; ساخت	tolid; ijad; sakht	
+16095	die Verfügbarkeit	28fa8180eebb1996f5de5034d8a3ad92566e751e7df2be35dcb1ef338521db25	noun	دسترس‌پذیری; قابلیت دسترسی	dastrespaziri; ghabeliyat-e dastresi	
+16107	die Seltenheit	87ca385f292de14551b18c0bc4f06b8389e50fd93641354b89b71a038e6128c6	noun	کمیابی; ندرت; مورد نادر	kamyabi; nodrat; mored-e nader	
+16108	die Bereitstellung	959db125baacddc2e474c9b4fadc5a35301228f6e0a497fef8e60b6c27bb4ca0	noun	تأمین; فراهم‌سازی; عرضه	tamin; faraham-sazi; arze	
+16111	die Selbstverständlichkeit	a20f5f03dc80c6c2b5251fe43ca7052ce3ec90c0124a0f6499ed69be1a97515c	noun	بداهت; امر مسلم	bedahat; amr-e mosallam	
+16118	die Vertreibung	bcc81ba56eefcfffbdd90459b7394b50a551358603df216c7efc958e03e3e333	noun	اخراج; تبعید; آواره‌سازی	ekhraj; tabid; avare-sazi	
+16121	die Eignung	863f211e84270452a880f81df1c8315cada6f63f4f982b79adc5b7c12db5df92	noun	مناسبت; استعداد; شایستگی	monasebat; estedad; shayestegi	
+16128	die Auflistung	40267b4725cf72912542fcf4944514b7178f496c6907d7c1704aaba107192a69	noun	فهرست; فهرست‌بندی; سیاهه	fehrest; fehrestbandi; siyahe	
+16131	die Verhinderung	25700384bdd619e79a4030f84d0aa9acd53ce0773aebc82647aa3c5626d7b0bc	noun	جلوگیری; ممانعت; پیشگیری	jelogiri; momaneat; pishgiri	
+16132	die Abkühlung	4584957e1955a711868b9b4df66ff6c05a165dd243ca4f4c661a3073ad158884	noun	خنک‌سازی; کاهش دما	khonak-sazi; kahesh-e dama	
+16135	die Bewältigung	9c7399a4109e04e251c72c0cfaf6365000f3161c468331ae597882723da03463	noun	مقابله; مدیریت; غلبه	moghabele; modiriyat; ghalabe	
+16145	die Industrialisierung	3a5ba4bcd8cd511999904fd7e7373c7fd4869b9b5510796afc477c4960db7334	noun	صنعتی‌سازی; توسعه صنعتی	sanati-sazi; tosee-ye sanati	
+16150	die Verschärfung	8f2ddc19fa36893e046e87f382a49aea87c326b45f7dca1b6b976f846d8b4827	noun	تشدید; وخامت; افزایش سختگیری	tashdid; vekhamat; afzayesh-e sakhtgiri	
+16155	die Verringerung	e27a9fcb7d241edb457e3882e562c0b0fb3c91098e74ed55a1c83b392ae39223	noun	کاهش; تقلیل; تنزل	kahesh; taghlil; tanazzol	
+16161	die Verschlechterung	cb9bfabdf2ad5e434257128159c7db147d5033a32cbeddeaf1fd31b91575ee26	noun	وخامت; افت; تنزل	vekhamat; oft; tanazzol	
+16177	die Entfaltung	eba1460afe9f68eae3be93fdbd7229023363503a7edb4acc63f21dd9a7b4e9f8	noun	شکوفایی; گسترش; فعلیت‌یابی	shokufai; gostaresh; feeliyat-yabi	
+16190	die Aktualität	62a8c6ebac5d49af13c199f95f46f713add7c2f7b794430d45d18f6c0dcd2a62	noun	تازگی; روزآمدی; اهمیت روز	tazegi; ruzamadi; ahamiyat-e ruz	
+16194	die Eingliederung	b94993cfd000fed9308a6c91edbdae39068e9b0903db84a0d59a796945536a39	noun	ادغام; یکپارچه‌سازی; جذب	edgham; yekparchesazi; jazb	
+16199	die Anonymität	074042278298dd8d75cd8190ce0da81d35491a044cd52fb07b51a196af45914b	noun	گمنامی; ناشناسی	gomnami; nashenasi	
+16200	die Effektivität	ca91a1806892b2d85855ca654d953624f6f8f2253ce453a9047af002c4c391a9	noun	اثربخشی; کارآمدی در تحقق هدف	asar-bakhshi; karamadi dar tahaghogh-e hadaf	
+16201	die Nervosität	c93a19f0acf692f58ecfb87cb4f4818c58e01dcade845a3acbeea277290ce248	noun	اضطراب; بی‌قراری; آشفتگی عصبی	ezterab; bigharari; ashoftegi-ye asabi	
+16202	die Rückführung	24cccf81ec111b7997c402fc8cf42a47a9e860fb924bedac581b87d5307fbc52	noun	بازگردانی; بازگشت به کشور; اعاده	bazgardani; bazgasht be keshvar; eade	
+16207	die Annexion	e3fcc70a7f29a4686a1fd90cd447768ab6de8ed33116867ac5fb3c7de23210f3	noun	الحاق; انضمام اجباری سرزمین	elhagh; enzemam-e ejbari-ye sarzamin	
+16215	die Repräsentation	7c094ea9f2234cf8e7b714b0724d64de190fb24bada8cf1445758d16608e2339	noun	بازنمایی; نمایندگی; تصویرسازی	baznamai; namayandegi; tasvirsazi	
+16222	die Erreichung	738ee3a65c09af32d3af968ed1de8f481e0f51545c07d7f0f8e8aceb34b0e5b4	noun	دستیابی; تحقق هدف	dastyabi; tahaghogh-e hadaf	
+16233	die Verschuldung	7f90d54e9e24584567b9525c909e04b05dd8b97d70c3ec32ce37708cbde029f4	noun	بدهی; میزان بدهکاری; بدهکاری	bedehi; mizan-e bedehkari; bedehkari	
+16238	die Radikalisierung	495f32040a8618b4903b20ef673785a09cffbbd021122a64aa254a065843053c	noun	افراطی‌سازی; گرایش به افراط	efrati-sazi; gerayesh be efrat	
+16245	die Beibehaltung	6ae09f00da78c941d28c8840c99962f96898a0163df526a2504e0da7137a6b52	noun	حفظ; نگهداری; تداوم	hefz; negahdari; tadavom	
+16247	die Legalisierung	02768f6f42fea84011adef6515e5a0cae03cb0cf91e73c93e78cc91c1e4a6463	noun	قانونی‌سازی; مشروعیت‌بخشی	ghanuni-sazi; mashruiyat-bakhshi	
+16248	die Machtergreifung	85fa64a1bbdc9b47177bc15bf41f91ccff263a472a2adeaaf0ea1b08d5e32421	noun	تصرف قدرت; قبضه قدرت	tasarrof-e ghodrat; ghabeze-ye ghodrat	
+16252	die Vereinfachung	6e780e08364f15beccc8cc1da1a2f1ccecdc5c35253b1c8d39d7896f44fd4202	noun	ساده‌سازی; تسهیل	sade-sazi; tashil	
+16257	die Umgehung	1edac1f37589dca4aa8479741844cc491738149bf6a044c7fc54a683c2d22b8a	noun	دورزنی; عبور از مسیر جایگزین; اجتناب	durzani; obur az masir-e jaygozin; ejtenab	
+16266	die Vereinbarkeit	971845d5076fc99470135881154d858bc9a1b3565c8d2255ccefeea713a124a0	noun	سازگاری; قابلیت تلفیق	sazegari; ghabeliyat-e talfigh	
+16277	die Umlage	62fa4345769ae53e56411f04037b7ddc89b7001c7fae43f89625e65d15f79118	noun	عوارض; سهم هزینه; تسهیم هزینه	avarez; sahm-e hazine; tashim-e hazine	
+16288	die Tilgung	db13d922ebc036e9063593fc84fd22b8f84e3197b9ffc779e6ddb84d59136dff	noun	بازپرداخت; تسویه; محو	bazpardakht; tasviye; mahv	
+16290	die Aussetzung	afd441fcc8fd01245ecfc329b0fdfc66fa3da7a36c42d880cbead84ecc45cb20	noun	تعلیق; مواجهه; کنارگذاری	taligh; movajehe; kenargozari	
+16295	die Legitimität	de313f66a96f013e0612c653324edf652851293abffe80289fbad7f5aa7d2784	noun	مشروعیت; قانونمندی; موجهیت	mashruiyat; ghanunmandi; movajjahiyat	
+16298	die Überschreitung	4663d8f980d555f88e15fc40dac09ea903561e74fe52b2685fe5b458e3c49f1e	noun	تجاوز از حد; عبور از حد; تخطی	tajavoz az hadd; obur az hadd; takhatti	
+16299	die Berichtigung	626ae0097785ec32a25ae30a28f8b7bcd13b58073959e8ebbcada10c2d3753a6	noun	تصحیح; اصلاح; رفع خطا	tashih; eslah; raf-e khata	
+16317	die Wiedereinführung	86af6fbed45adf48a3ca29440c3673583b5e6b0acb7cb2bd6666b960325fe6fe	noun	معرفی مجدد; بازگردانی; احیای دوباره	moarefi-ye mojaddad; bazgardani; ehya-ye dobare	
+16320	die Geschlossenheit	5c29f1f20f1e0ee8e692f8c251386ecc25cdb2a3cbd5ff4682182fe27f2155e7	noun	انسجام; اتحاد; یکپارچگی; بستگی	ensejam; ettehad; yekparchegi; bastegi	
+16323	die Streichung	351a81f1b89129d2aa8224d16bf15d049a3f74444f71f0075075341429b8dfd3	noun	حذف; لغو; خط‌خوردگی	hazf; laghv; khatkhordegi	
+16331	die Entfremdung	203afa72d2e0d1278eeea158f58e32fb4ec549ddc5155a72dc5ffff412f94807	noun	بیگانگی; فاصله عاطفی	biganegi; fasele-ye atefi	
+16335	die Erlangung	dba037cca1987002e470a5d2f6fa07debbb2037f3c4079eb960a1a1271f6ecf0	noun	کسب; دستیابی	kasb; dastyabi	
+16336	die Ernsthaftigkeit	0f94f4d8e347f65ad6bb3da0b0df85eea8154392577a11829a9c4bad217c6f94	noun	جدیت; صداقت	jeddiyat; sedaghat	
+16354	die Anfechtung	47c94e7f2427592a41ab37a0448ca4a6f64b39afb073759b65d2253321ad13ea	noun	اعتراض; مناقشه; شکایت حقوقی	eteraz; monagheshe; shekayat-e hoghughi	
+16355	die Angleichung	bed909874c228409e9325f87c2fae77c472916f4e8f4aea2cc25b55a4d862018	noun	همسان‌سازی; تطبیق; هم‌ترازی	hamsansazi; tatbigh; hamtarazi	
+16363	die Erprobung	f701dcb7ce90f8c359f9c3056454aacb871db4fad28ca827e9ca274cd98cdb6c	noun	آزمایش; آزمون عملی	azmayesh; azmun-e amali	
+16378	die Demokratisierung	2a495a6e65d69e4d9da732773976fa255c8ccb0e55d0d04597e4ac15fd92ea4b	noun	دموکراتیک‌سازی; دموکراتیزاسیون	demokratik-sazi; demokratizasyon	
+16383	die Verjährung	6a04ce81c9e90fe346fb39a59362030a7c59f53a7e56e0f4f6d29ad53c50ad41	noun	مرور زمان; انقضای حق مطالبه	morur-e zaman; engheza-ye hagh-e motalebe	
+16386	die Aneignung	33ecb25264aa81ef08939d22d12c16d876fd1e698d05be85b6cc1d9b2af027ff	noun	تصاحب; اکتساب; درونی‌سازی	tasahob; ektesab; daruni-sazi	
+16387	die Belebung	c84c8e89541bd28850c48b350fdd9d22872e5b22f1f7ac6db688ba4af1779c7d	noun	رونق‌بخشی; احیا; پویاسازی	ronagh-bakhshi; ehya; puya-sazi	
+16388	die Betroffenheit	7c3bf999fcdf50ac41f8ba21f3140a150863acdaeedb8c82be81d47d8d198946	noun	تأثر; نگرانی; اندوه	taassor; negarani; anduh	
+16390	die Geselligkeit	fe61437b8fc20fec4e9776414bed32ef1f09132814567cf25a7e4cba0bcbbd87	noun	معاشرت‌پذیری; خوش‌مشربی; محفل‌دوستی	moasherat-paziri; khoshmashrabi; mahfel-dusti	
+16403	die Strafbarkeit	58f3541aa4da6aba7f14fbe387c26f7f62f98457a57da32e3498730525a4cd40	noun	مسئولیت کیفری; قابلیت مجازات	masuliyat-e keyfari; ghabeliyat-e mojazat	
+16404	die Verstaatlichung	1f64d4769d8002bd1e98135c513e7ea10bc719d66270de7c7fa558eb87882175	noun	ملی‌سازی; دولتی‌سازی	melli-sazi; dowlati-sazi	
+16406	die Zulässigkeit	b78fe8c94718f5c8fc402cd5f6afbfc27ad155016b9182135201c6b478e4bf14	noun	جواز; مقبولیت; قانونمندی	javaz; maghbuliyat; ghanunmandi	
+16428	die Abschottung	beb2195f0b3ce4fa6b146e080f946f480f926a16745365a964fc412d6b5aa930	noun	انزوا; جداسازی; انسداد ارتباطات	enzeva; jodasazi; ensedad-e ertebatat	
+16457	die Natürlichkeit	5464ac611a518c0b6c6267329019157c5a0a456b35cb79ebab4b30790575793a	noun	طبیعیّت; بی‌تکلفی	tabiiyat; bitakallofi	
+16460	die Verschleierung	e6799936cf1bea75e267aea6789dc80f655324d25b79ebddcecbd0d384328b5c	noun	پوشش; پنهان‌کاری; پرده‌پوشی	pushesh; penhankari; pardepushi	
+16467	die Demontage	8df79f986339900d028da193c6e9e1b8b84f29efaeb43db6d3d79ee3c342ae85	noun	جداسازی قطعات; برچینی; واچینی	jodasazi-ye ghataat; barchini; vachini	
+16471	die Freiwilligkeit	4cdc3d8ac12b770149814d5f64f518a22da7ffd3169edfd8a16c3290c11dedb8	noun	داوطلبی; اختیار	davtalabi; ekhtiyar	
+16500	die Verbindlichkeit	495479ca3cbc2e19df074c3f3a20f8dc40634a1275c91047ec62711ccdb85e64	noun	الزام; تعهد; الزام‌آوری	elzam; taahhod; elzamavari	
+16501	die Verdoppelung	020ff5938b1035ff8b4a53ba2dbeeaf4d595437db50e5efa3c471e1a03422a4d	noun	دوبرابری; دوبرابر‌سازی; تکثیر	dobarabari; dobarabar-sazi; taksir	
+16502	die Verminderung	4f30f29871c1cfb8dd263ac8e3be457dae858c055061285b7d5ce4093f57f19f	noun	کاهش; تقلیل	kahesh; taghlil	
+16518	die Polarisierung	bbb14c01424f024e41e195d1a786eec45b2a3c944a5100f6a33f25b6e17fa362	noun	قطبی‌سازی; قطب‌بندی	ghotbi-sazi; ghotbbandi	
+16529	die Konvexität	e62bdd7e76aafa9cf2ca080622107420041a35869d01307962310264054552cd	noun	تحدب; انحنای رو به بیرون	tahaddob; enhena-ye ru be birun	
+16542	die Montage	88f07582f3a51f1727bdf45e6d5baeeed6226244b8d8a0647abe402746db9aeb	noun	مونتاژ; سرهم‌بندی; تدوین	montazh; sarhambandi; tadvin	
+16547	die Erschließung	85804ab31041f838033444469365c9af312e43d4a563d7bff05f93e98a662372	noun	توسعه; گشایش; دسترس‌پذیرسازی	tosee; goshayesh; dastrespazirsazi	
+16584	die Rechtmäßigkeit	2df7253a2043fc7f4d375c0d6e2bba5bb078bbabfd17d92baa5d79fe52367c4a	noun	قانونمندی; مشروعیت	ghanunmandi; mashruiyat	
+16591	die Verhältnismäßigkeit	16edeb9a92985f280c4480173ca54f1c48287e1dad70979dfea42d6fac8156d2	noun	تناسب; هم‌خوانی	tanasob; hamkhani	
+16620	die Vergänglichkeit	727227dbf32a262cc17825611dc986f4a6a1ebbd53dc2a1643b47b0a4f16044c	noun	گذرایی; ناپایداری	gozarai; napaydari	
+16622	die Zuspitzung	52bd22c03b915d2162488aabab2064bb786f0a78847c5d0ce4d9ba9231b59dad	noun	تشدید; اوج‌گیری; باریک‌شدگی	tashdid; owjgiri; barik-shodegi	
+16623	die Absurdität	2aa13783c00d423ff58ad023344bd0ee5078d1eb47279dbfbb068aad652afc9d	noun	پوچی; نامعقولی	puchi; namaghuli	
+16636	die Aufladung	46758d089417b900b60a0854c039d07ab375f2143074a2094869ae313ef96b5d	noun	شارژ; بارگذاری; پرخورانی موتور	sharzh; bargozari; porkhorani-ye motor	
+16640	die Geltendmachung	551ae9d8653dae6b6f19ec6ee9faf7a4ba4db6e5c8892ce7319d9a526cdd5bf5	noun	مطالبه; اعمال حق; اجرای حق	motalebe; emal-e hagh; ejra-ye hagh	
+16643	der Dietrich	251ea63ceaaa769361c617e1c9885e4a48c59547ff824659759388e723fe3936	noun	شاه‌کلید; ابزار قفل‌گشایی	shahkelid; abzar-e ghoflgoshai	
+16851	das Untertauchen	4ae0ada0c71adb4064df8b518cd6b68aadbc75541b8d654cb820d54d1161425a	noun	غوطه‌وری; اختفا	ghotavari; ekhtefa	
+17517	der Schlussstrich	39b6ec3bcd5c99447996f049843a05244479a7781fc5fbbdc2cecd6b790d101f	noun	خط پایان; نقطه پایان; خاتمه پرونده	khat-e payan; noghte-ye payan; khateme-ye parvande	

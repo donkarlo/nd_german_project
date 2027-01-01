@@ -216,6 +216,35 @@ def _is_verbish(role: str, headword: str, raw: str, first_line: str) -> bool:
     return bool(last and last[:1].islower() and INFINITIVE_TOKEN_RE.match(last))
 
 
+def _has_rektion(role: str, headword: str, raw: str, first_line: str) -> bool:
+    """Verbal frames plus explicit government of any other word class."""
+    return _is_verbish(role, headword, raw, first_line) or any(
+        REKTION_LINE_RE.match(line) for line in raw.splitlines()
+    )
+
+
+def _patterns_for_role(raw: str, first_line: str, headword: str, role: str) -> list[PatternSpec]:
+    if _is_verbish(role, headword, raw, first_line):
+        return _patterns_for_entry(raw, first_line, headword)
+    patterns = []
+    for line in raw.splitlines():
+        match = REKTION_LINE_RE.match(line)
+        if not match or not match.group("value").strip():
+            continue
+        pattern = _parse_pattern_text(match.group("value"), first_line=first_line,
+                                      headword=headword, sense_label=match.group("sense"))
+        args = tuple(
+            ArgumentSpec(**{**arg.__dict__, "role": "complement"})
+            if arg.case_code in {"NOM", "AKK", "DAT", "GEN"} and not arg.preposition
+            else arg
+            for arg in pattern.arguments
+            if arg.case_code in {"NOM", "AKK", "DAT", "GEN"} or arg.role in {"clause", "infinitive"}
+        )
+        if args:
+            patterns.append(PatternSpec(args, pattern.source, pattern.confidence, pattern.sense_label))
+    return patterns
+
+
 def _candidate_annotation(first_line: str) -> str:
     candidates: list[str] = []
     for value in re.findall(r"\(([^()]*)\)", first_line):
@@ -724,9 +753,9 @@ def migrate_all(sqlite_path: Path, text_path: Path | None = None, *, force: bool
             for entry_index, raw, first_line, headword, role, headword_norm in rows:
                 raw = str(raw); first_line = str(first_line); headword = str(headword)
                 role = str(role); headword_norm = str(headword_norm)
-                if not _is_verbish(role, headword, raw, first_line):
+                if not _has_rektion(role, headword, raw, first_line):
                     continue
-                patterns = _patterns_for_entry(raw, first_line, headword)
+                patterns = _patterns_for_role(raw, first_line, headword, role)
                 _replace_valency(
                     connection, entry_index=int(entry_index), headword=headword,
                     headword_norm=headword_norm, role=role, patterns=patterns,
@@ -779,12 +808,12 @@ def _sync_one(sqlite_path: Path, text_path: Path | None, entry_index: int) -> st
         role = str(role); headword_norm = str(headword_norm)
         connection.execute("BEGIN IMMEDIATE")
         try:
-            if not _is_verbish(role, headword, raw, first_line):
+            if not _has_rektion(role, headword, raw, first_line):
                 connection.execute("DELETE FROM verb_valency_entries WHERE entry_key=?", (_entry_key(role, headword_norm),))
                 connection.execute("INSERT OR REPLACE INTO meta(key,value) VALUES (?,?)", (META_DIRTY_KEY, "0"))
                 connection.commit()
                 return raw
-            patterns = _patterns_for_entry(raw, first_line, headword)
+            patterns = _patterns_for_role(raw, first_line, headword, role)
             _replace_valency(connection, entry_index=int(index), headword=headword, headword_norm=headword_norm, role=role, patterns=patterns)
             has_explicit = any(REKTION_LINE_RE.match(line) for line in raw.splitlines())
             canonical = raw if has_explicit else _canonical_rektion_raw(raw, patterns)

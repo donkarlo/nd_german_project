@@ -6,9 +6,14 @@ import android.content.Context
 import android.speech.tts.TextToSpeech
 import android.widget.Toast
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -27,7 +32,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -81,6 +85,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.intl.Locale as ComposeLocale
@@ -94,7 +102,9 @@ import com.nd_german.android.BuildConfig
 import com.nd_german.android.data.DictionaryEntry
 import com.nd_german.android.data.DictionaryLanguages
 import com.nd_german.android.data.dictionaryLanguages
-import com.nd_german.android.grammar.AdjectiveRow
+import com.nd_german.android.grammar.GrammarMatrix
+import com.nd_german.android.grammar.GrammarPresentation
+import com.nd_german.android.grammar.VerbTextRole
 import com.nd_german.android.grammar.GrammarTables
 import com.nd_german.android.grammar.NounResult
 import com.nd_german.android.grammar.TenseCard
@@ -634,11 +644,11 @@ private fun ConjugationScreen(state: GermanUiState, onQuery: (String) -> Unit, o
         }
         LazyColumn(
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             item {
                 Card {
-                    Column(Modifier.padding(14.dp)) {
+                    Column(Modifier.padding(10.dp)) {
                         Text(result.infinitive, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                         Text("Partizip II: ${result.participle} · Hilfsverb: ${result.auxiliary}")
                         Text("Source: ${result.source}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -662,20 +672,44 @@ private fun ConjugationScreen(state: GermanUiState, onQuery: (String) -> Unit, o
 }
 
 @Composable
+private fun StyledVerbForm(line: String, modifier: Modifier = Modifier) {
+    val pronounColor = MaterialTheme.colorScheme.primary
+    val styled = remember(line, pronounColor) {
+        buildAnnotatedString {
+            GrammarPresentation.verbTextParts(line).forEach { part ->
+                when (part.role) {
+                    VerbTextRole.PRONOUN -> withStyle(SpanStyle(color = pronounColor, fontWeight = FontWeight.SemiBold)) { append(part.text) }
+                    VerbTextRole.VERB -> withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(part.text) }
+                    VerbTextRole.PLAIN -> append(part.text)
+                }
+            }
+        }
+    }
+    Text(styled, modifier = modifier, style = MaterialTheme.typography.bodyMedium)
+}
+
+@Composable
 private fun TenseCardView(card: TenseCard) {
     OutlinedCard {
-        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 7.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(card.title, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-            card.lines.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            card.lines.forEach { StyledVerbForm(it) }
         }
     }
 }
 
 @Composable
 private fun SimplePairCard(items: List<Pair<String, String>>) {
-    OutlinedCard { Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        items.forEach { (label, form) -> Row { Text("$label: ", fontWeight = FontWeight.Bold); Text(form) } }
-    } }
+    OutlinedCard {
+        Column(Modifier.fillMaxWidth().padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            items.forEach { (label, form) ->
+                Row(Modifier.fillMaxWidth()) {
+                    Text("$label: ", modifier = Modifier.weight(0.9f), style = MaterialTheme.typography.bodyMedium)
+                    StyledVerbForm(form, Modifier.weight(1.1f))
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -683,29 +717,14 @@ private fun ArticleScreen() {
     var type by remember { mutableStateOf("Alle") }
     var case by remember { mutableStateOf("Alle") }
     var gender by remember { mutableStateOf("Alle") }
-    val types = listOf("Alle") + GrammarTables.articles.keys
-    val cases = listOf("Alle") + GrammarTables.cases
-    val genders = listOf("Alle") + GrammarTables.genders
-    val rows = buildList {
-        GrammarTables.articles.forEach { (t, table) ->
-            if (type != "Alle" && type != t) return@forEach
-            GrammarTables.cases.forEach { c ->
-                if (case != "Alle" && case != c) return@forEach
-                GrammarTables.genders.forEachIndexed { i, g ->
-                    if (gender == "Alle" || gender == g) add(listOf(t, c, g, table.getValue(c)[i]))
-                }
-            }
-        }
-    }
+    val matrices = remember(type, case, gender) { GrammarPresentation.articles(type, case, gender) }
     GrammarTableScreen(
-        title = "Artikel in den vier Kasus",
-        hint = "Leere/Alle Filter zeigen alle passenden Formen.",
         selectors = listOf(
-            Triple("Artikeltyp", type, types) to { type = it },
-            Triple("Kasus", case, cases) to { case = it },
-            Triple("Genus", gender, genders) to { gender = it },
+            Triple("Artikeltyp", type, listOf("Alle") + GrammarTables.articles.keys) to { type = it },
+            Triple("Kasus", case, listOf("Alle") + GrammarTables.cases) to { case = it },
+            Triple("Genus", gender, listOf("Alle") + GrammarTables.genders) to { gender = it },
         ),
-        rows = rows,
+        matrices = matrices,
     )
 }
 
@@ -716,36 +735,19 @@ private fun PronounScreen() {
     var case by remember { mutableStateOf("Alle") }
     var gender by remember { mutableStateOf("Alle") }
     var owner by remember { mutableStateOf("Alle") }
-    val rows = buildList<List<String>> {
-        when (type) {
-            "Personalpronomen" -> GrammarTables.personal.forEach { (c, forms) ->
-                if (case == "Alle" || case == c) forms.forEachIndexed { i, form -> add(listOf(c, GrammarTables.persons[i], form)) }
-            }
-            "Reflexivpronomen" -> GrammarTables.reflexive.forEach { (c, forms) ->
-                if (case == "Alle" || case == c) forms.forEachIndexed { i, form -> add(listOf(c, GrammarTables.persons[i], form)) }
-            }
-            "Possessivartikel", "Possessivpronomen" -> {
-                val owners = if (owner == "Alle") GrammarTables.persons else listOf(owner)
-                val cs = if (case == "Alle") GrammarTables.cases else listOf(case)
-                val gs = if (gender == "Alle") GrammarTables.genders else listOf(gender)
-                owners.forEach { o -> cs.forEach { c -> gs.forEach { g ->
-                    val form = if (type == "Possessivartikel") GrammarTables.possessiveArticle(o, c, g) else GrammarTables.possessivePronoun(o, c, g)
-                    add(listOf(o, c, g, form))
-                } } }
-            }
-            else -> GrammarTables.pronounDeclensions[type].orEmpty().forEach { (c, forms) ->
-                if (case == "Alle" || case == c) GrammarTables.genders.forEachIndexed { i, g ->
-                    if (gender == "Alle" || gender == g) add(listOf(c, g, forms[i]))
-                }
-            }
-        }
+    var person by remember { mutableStateOf("Alle") }
+    val personal = type in setOf("Personalpronomen", "Reflexivpronomen")
+    val possessive = type in setOf("Possessivartikel", "Possessivpronomen")
+    val matrices = remember(type, case, gender, owner, person) {
+        GrammarPresentation.pronouns(type, case, gender, owner, person)
     }
     val selectorPairs = mutableListOf<Pair<Triple<String, String, List<String>>, (String) -> Unit>>()
     selectorPairs += Triple("Typ", type, types) to { type = it }
     selectorPairs += Triple("Kasus", case, listOf("Alle") + GrammarTables.cases) to { case = it }
-    if (type !in setOf("Personalpronomen", "Reflexivpronomen")) selectorPairs += Triple("Genus", gender, listOf("Alle") + GrammarTables.genders) to { gender = it }
-    if (type in setOf("Possessivartikel", "Possessivpronomen")) selectorPairs += Triple("Possessor", owner, listOf("Alle") + GrammarTables.persons) to { owner = it }
-    GrammarTableScreen("Pronomen", "Alle Filter sind optional. Nicht anwendbare Kasus werden ausgelassen.", selectorPairs, rows)
+    if (personal) selectorPairs += Triple("Person", person, listOf("Alle") + GrammarTables.persons) to { person = it }
+    if (!personal) selectorPairs += Triple("Genus", gender, listOf("Alle") + GrammarTables.genders) to { gender = it }
+    if (possessive) selectorPairs += Triple("Possessor", owner, listOf("Alle") + GrammarTables.persons) to { owner = it }
+    GrammarTableScreen(selectorPairs, matrices)
 }
 
 @Composable
@@ -759,41 +761,33 @@ private fun AdjectiveScreen(viewModel: GermanViewModel, prefill: String) {
     var case by remember { mutableStateOf("Alle") }
     var gender by remember { mutableStateOf("Alle") }
     val allRows = remember(word, determiner, type) { viewModel.adjectiveRows(word, determiner, type) }
-    val rows = allRows.filter { (case == "Alle" || it.case == case) && (gender == "Alle" || it.gender == gender) }
-    val detected = viewModel.detectedAdjectiveType(determiner)
+    val detected = remember(determiner) { viewModel.detectedAdjectiveType(determiner) }
+    val matrices = remember(allRows, type, detected, case, gender, word) {
+        GrammarPresentation.adjectives(allRows, type, detected, case, gender, word.isBlank())
+    }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(12.dp),
-        verticalArrangement = Arrangement.spacedBy(9.dp),
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         item {
             OutlinedTextField(word, { word = it }, Modifier.fillMaxWidth(), label = { Text("Adjektiv · z. B. traurig, hoch") }, singleLine = true)
         }
         item {
-            OutlinedTextField(determiner, { determiner = it }, Modifier.fillMaxWidth(), label = { Text("Begleiter/Artikel · z. B. der, ein, mein, ohne") }, singleLine = true)
+            OutlinedTextField(determiner, { determiner = it }, Modifier.fillMaxWidth(), label = { Text("Begleiter · z. B. der, ein, mein, ohne") }, singleLine = true)
         }
         item {
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Selector("Deklination", type, listOf("Automatisch (nach Begleiter)") + GrammarTables.adjectiveEndings.keys) { type = it }
-                Selector("Kasus", case, listOf("Alle") + GrammarTables.cases) { case = it }
-                Selector("Genus", gender, listOf("Alle") + GrammarTables.genders) { gender = it }
-            }
+            GrammarSelectors(listOf(
+                Triple("Deklination", type, listOf("Automatisch (nach Begleiter)") + GrammarTables.adjectiveEndings.keys) to { type = it },
+                Triple("Kasus", case, listOf("Alle") + GrammarTables.cases) to { case = it },
+                Triple("Genus", gender, listOf("Alle") + GrammarTables.genders) to { gender = it },
+            ))
         }
-        if (type == "Automatisch (nach Begleiter)") item {
-            Text("Detected: ${detected ?: "unknown determiner — showing all three declensions"}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (type == "Automatisch (nach Begleiter)" && detected != null) item {
+            Text(detected, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
         }
-        if (word.isBlank()) item { EmptyHint("Enter an adjective. The app supports strong, weak, mixed and automatic declension, including irregular adjective stems.") }
-        itemsIndexed(rows) { index, row -> AdjectiveRowCard(row, index) }
-        item { Spacer(Modifier.height(20.dp)) }
+        items(matrices) { GrammarMatrixView(it) }
     }
-}
-
-@Composable
-private fun AdjectiveRowCard(row: AdjectiveRow, index: Int) {
-    OutlinedCard(colors = grammarRowColors(index)) { Row(Modifier.fillMaxWidth().padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) { Text(row.declension, style = MaterialTheme.typography.labelMedium, color = Color(0xFF2F527F)); Text("${row.case} · ${row.gender}", style = MaterialTheme.typography.bodySmall) }
-        Text(row.form, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-    } }
 }
 
 @Composable
@@ -818,52 +812,72 @@ private fun NounScreen(state: GermanUiState, onQuery: (String) -> Unit, onDeclin
 
 @Composable
 private fun NounResultView(result: NounResult) {
-    LazyColumn(contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val matrix = remember(result) { GrammarPresentation.noun(result) }
+    LazyColumn(contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         item {
-            Card { Column(Modifier.padding(14.dp)) {
-                Text("${result.base} — ${result.gender}", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text("Source: ${result.source}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (result.note.isNotBlank()) Text(result.note, style = MaterialTheme.typography.bodySmall)
-            } }
+            Text("${result.base} — ${result.gender}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text("Source: ${result.source}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (result.note.isNotBlank()) Text(result.note, style = MaterialTheme.typography.bodySmall)
         }
-        itemsIndexed(result.rows) { index, row ->
-            OutlinedCard(colors = grammarRowColors(index)) { Column(Modifier.padding(12.dp)) {
-                Text(row.case, fontWeight = FontWeight.Bold, color = Color(0xFF2F527F))
-                Row(Modifier.fillMaxWidth()) { Text("Singular", Modifier.width(90.dp), fontWeight = FontWeight.SemiBold); Text(row.singular, Modifier.weight(1f)); Text(row.singularEnding) }
-                Row(Modifier.fillMaxWidth()) { Text("Plural", Modifier.width(90.dp), fontWeight = FontWeight.SemiBold); Text(row.plural, Modifier.weight(1f)); Text(row.pluralEnding) }
-            } }
+        item { GrammarMatrixView(matrix) }
+    }
+}
+
+/** Real two-dimensional table: one row per case/person, one column per form category. */
+@Composable
+private fun GrammarMatrixView(matrix: GrammarMatrix) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        matrix.title?.let { Text(it, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary) }
+        Column(Modifier.fillMaxWidth()) {
+            GrammarMatrixRow(matrix.headers, header = true, index = 0)
+            matrix.rows.forEachIndexed { index, row -> GrammarMatrixRow(row, header = false, index = index) }
         }
     }
 }
 
 @Composable
-private fun grammarRowColors(index: Int) = CardDefaults.outlinedCardColors(
-    containerColor = if (index % 2 == 0) Color(0xFFEDF4FF) else Color(0xFFC3D7F2),
-    contentColor = Color(0xFF172D49),
-)
+private fun GrammarMatrixRow(values: List<String>, header: Boolean, index: Int) {
+    val background = if (header) Color(0xFF365786) else if (index % 2 == 0) Color(0xFFEDF4FF) else Color(0xFFC3D7F2)
+    val borderColor = if (header) Color(0xFF5779A6) else Color(0xFFAEBFD6)
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+        values.forEachIndexed { col, value ->
+            Box(
+                Modifier.weight(if (col == 0 && values.size > 3) 1.15f else 1f)
+                    .fillMaxHeight().background(background).border(0.5.dp, borderColor)
+                    .padding(horizontal = 3.dp, vertical = 6.dp),
+                contentAlignment = if (col == 0) Alignment.CenterStart else Alignment.Center,
+            ) {
+                Text(
+                    value,
+                    style = if (header || col == 0) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodyMedium,
+                    textAlign = if (col == 0) TextAlign.Start else TextAlign.Center,
+                    color = if (header) Color.White else if (col == 0) Color(0xFF2F527F) else Color(0xFF172D49),
+                    fontWeight = if (header || col > 0) FontWeight.Bold else FontWeight.Medium,
+                )
+            }
+        }
+    }
+}
 
 @Composable
 private fun GrammarTableScreen(
-    title: String,
-    hint: String,
     selectors: List<Pair<Triple<String, String, List<String>>, (String) -> Unit>>,
-    rows: List<List<String>>,
+    matrices: List<GrammarMatrix>,
 ) {
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        item { Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold) }
-        item { Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        item {
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                selectors.forEach { (spec, callback) -> Selector(spec.first, spec.second, spec.third, callback) }
-            }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        item { GrammarSelectors(selectors) }
+        items(matrices) { GrammarMatrixView(it) }
+        if (matrices.isEmpty()) item {
+            Text("Keine Formen für diese Auswahl.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        itemsIndexed(rows) { index, row ->
-            OutlinedCard(colors = grammarRowColors(index)) { Row(Modifier.fillMaxWidth().padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) { row.dropLast(1).forEachIndexed { i, value -> Text(value, style = if (i == 0) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodySmall, color = if (i == 0) Color(0xFF2F527F) else Color(0xFF172D49)) } }
-                Text(row.lastOrNull().orEmpty(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            } }
-        }
-        item { Spacer(Modifier.height(16.dp)) }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun GrammarSelectors(selectors: List<Pair<Triple<String, String, List<String>>, (String) -> Unit>>) {
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
+        selectors.forEach { (spec, callback) -> Selector(spec.first, spec.second, spec.third, callback) }
     }
 }
 
@@ -871,7 +885,9 @@ private fun GrammarTableScreen(
 private fun Selector(label: String, value: String, options: List<String>, onChange: (String) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     Box {
-        OutlinedButton(onClick = { expanded = true }) { Text("$label: $value", maxLines = 1) }
+        OutlinedButton(onClick = { expanded = true }, contentPadding = PaddingValues(horizontal = 9.dp, vertical = 3.dp)) {
+            Text("$label: $value", style = MaterialTheme.typography.labelMedium)
+        }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             options.forEach { option ->
                 DropdownMenuItem(
